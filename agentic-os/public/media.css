@@ -1,0 +1,144 @@
+#clips {font-size:13px;color:var(--mint);white-space:nowrap}
+#clips:disabled {opacity:.55}
+body:has([data-type="media"]) #message:not(:empty) {
+  position:fixed;top:52px;left:50%;transform:translateX(-50%);background:#173449;
+  width:auto;max-width:90%;padding:8px 16px;border-radius:18px;color:var(--mint)
+}
+@media(max-width:700px){header:has(#clips:not([hidden])) #sync {display:none}}
+@media(min-width:801px){.brief [data-type="media"] .autos-media {height:clamp(270px,100dvh - 374px,500px)}}
+section[data-type="media"] {
+  grid-column: 1 / -1;
+  padding: 12px 16px 14px;
+  background: radial-gradient(ellipse at 88% 0, #11546665, transparent 58%),
+    linear-gradient(140deg, #142b46, #0a192d);
+}
+section[data-type="media"] h2 { overflow-wrap: anywhere }
+.autos-media {
+  --cyan: #85ecfa;
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(340px, 1fr);
+  gap: 15px;
+  height: clamp(320px, 100dvh - 316px, 540px);
+  margin-top: 9px;
+  overflow-wrap: anywhere;
+}
+.autos-media .am-preview {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 9px;
+  min-width: 0;
+  min-height: 0;
+}
+.autos-media .am-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 38%, #123952, #050f1e 75%);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.autos-media :is(video, img) { width: 100%; height: 100%; object-fit: contain; background: #030915 }
+.autos-media audio { width: 88%; max-width: 480px }
+.autos-media .am-note {
+  font-size: 48px;
+  color: var(--cyan);
+  text-shadow: 0 0 32px #6edcffaa;
+}
+.autos-media .am-stage strong { max-width: 90% }
+.autos-media .am-status:not(:empty) {
+  position: absolute;
+  top: 12px;
+  padding: 5px 12px;
+  border-radius: 12px;
+  background: #07182eeb;
+  color: #d3fafb;
+  pointer-events: none;
+}
+.autos-media .am-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  min-width: 0;
+}
+.autos-media :is(.am-source, .am-stage strong) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.autos-media .am-source { margin-right: auto; color: #c2ddf2 }
+.autos-media .am-toolbar button {
+  flex: none;
+  padding: 6px 10px;
+  border: 1px solid #86d5ea40;
+  border-radius: 9px;
+  color: #c4edff;
+  background: #15334c;
+}
+.autos-media .am-toolbar [data-cite] { background: var(--mint); color: #092536; font-weight: 600 }
+.autos-media .am-toolbar button:hover { background: #adfff2; color: #092536 }
+.autos-media .am-results {
+  min-height: 0;
+  margin: 0;
+  padding: 0 4px 0 0;
+  list-style: none;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #50778f transparent;
+}
+.autos-media li {
+  background: #08172aaa;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+.autos-media li + li { margin-top: 8px }
+.autos-media li:has([aria-pressed="true"]) {
+  background: linear-gradient(115deg, #124455, #102c43);
+  border-color: #67eddb9c;
+  box-shadow: inset 3px 0 var(--mint);
+}
+.autos-media li button {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  padding: 10px 13px;
+  border-radius: 11px;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.autos-media li button:hover { background: #82eff611 }
+.autos-media .am-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--cyan);
+  font-size: 12px;
+}
+.autos-media .am-meta b { color: var(--mint); font-size: 14px }
+.autos-media .am-meta small { margin-left: auto; font-size: 12px; color: #b2cfe6 }
+.autos-media li strong { font-size: 15px; font-weight: 600 }
+.autos-media li [data-speech] {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 9px;
+  border-top: 1px solid #addaff1a;
+  border-radius: 0 0 11px 11px;
+  color: #deefff;
+  padding-block: 8px;
+}
+.autos-media [data-speech] span:first-child { color: var(--cyan); font-size: 12px; line-height: 21px }
+@media (max-width: 990px) {
+  .autos-media .am-toolbar { flex-wrap: wrap }
+  .autos-media .am-source { flex-basis: 100% }
+}
+@media (max-width: 800px) {
+  .autos-media { grid-template-columns: minmax(0, 1fr); height: auto }
+  .autos-media .am-preview { grid-template-rows: clamp(180px, 49vw, 350px) auto }
+  .autos-media .am-results { max-height: 55dvh }
+  .autos-media .am-toolbar button { padding-inline: 7px; font-size: 12px }
+}

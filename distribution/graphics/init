@@ -1,0 +1,61 @@
+#!/bin/sh
+set -eu
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+trap 'echo "A09 FAIL"; sync; poweroff -f' EXIT
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+exec </dev/ttyS0 >/dev/ttyS0 2>&1
+mode=$(cat /sys/class/dmi/id/product_serial)
+echo "A09 BOOT $mode $(uname -r)"
+ip link set lo up
+mkdir -p /dev/pts /dev/shm /state /media
+mount -t devpts -o mode=620,gid=5 devpts /dev/pts
+mount -t tmpfs -o size=128m,mode=1777 tmpfs /dev/shm
+mount -t tmpfs -o size=48m,mode=1777 tmpfs /tmp
+mkdir /tmp/.X11-unix
+chmod 1777 /tmp/.X11-unix
+for module in virtio_blk crc16 mbcache jbd2 crc32c_generic ext4 cdrom isofs; do
+    insmod "/$module.ko"
+done
+mount -t iso9660 -o ro /dev/vda /media
+[ "$(cat /sys/block/vdb/serial)" = AUTOS-GUI ]
+if [ "$mode" = first ] || [ "$mode" = browser ]; then
+    [ "$(head -c 12 /dev/vdb)" = AUTOS-EMPTY! ]
+    mke2fs -q -t ext4 -L AUTOS-GUI -F /dev/vdb
+else
+    [ "$mode" = reboot ]
+fi
+mount -t ext4 -o nodev,nosuid,noexec /dev/vdb /state
+export HOME=/state/home AGENTICOS_DATA=/state/db AGENTICOS_WORKSPACE=/state/workspace
+mkdir -p "$HOME" "$AGENTICOS_DATA" "$AGENTICOS_WORKSPACE"
+chown 65534:65534 "$HOME" "$AGENTICOS_DATA" "$AGENTICOS_WORKSPACE"
+mkfontdir /usr/share/fonts/misc
+export DISPLAY=:7 SHELL=/bin/sh LANG=C
+if [ "$mode" = browser ]; then
+    export LANG=C.UTF-8 AUTOS_TCG=1
+    # Xvfb has no GLX. Alpine's stock launcher accepts software-rendering
+    # preferences through this variable; the session still launches chromium.
+    # TCG can spend more than Chromium's default 15 s connecting a child process.
+    export CHROMIUM_USER_FLAGS='--disable-gpu --disable-background-networking --disable-sync --renderer-process-limit=1 --enable-logging=stderr --log-level=0 --ipc-connection-timeout=240'
+    mkdir -p /run/dbus /var/lib/dbus
+    if ! id messagebus >/dev/null 2>&1; then
+        addgroup -S messagebus
+        adduser -S -D -H -G messagebus messagebus
+    fi
+    hostname autos
+    printf '127.0.0.1 localhost autos\n::1 localhost\n' >/etc/hosts
+    touch /etc/resolv.conf
+    dbus-uuidgen --ensure=/etc/machine-id
+    dbus-daemon --system --fork
+    glib-compile-schemas /usr/share/glib-2.0/schemas
+    su -p -s /bin/sh nobody -c 'exec dbus-run-session -- /trial browser'
+else
+    export AUTOS_XTERM_CANVAS=1
+    su -p -s /bin/sh nobody -c "exec /trial $mode"
+fi
+sync
+umount /state
+echo "A09 PASS $mode"
+trap - EXIT
+poweroff -f

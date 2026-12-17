@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AutOS · 智行 OS — AI Native Canvas</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app">
+    <section id="landing" class="landing">
+      <div class="landing-bg"></div>
+      <div class="landing-center">
+        <h1 class="brand">AutOS</h1>
+        <div class="brand-sub"><span class="line"></span>AI NATIVE CANVAS<span class="line"></span></div>
+        <p class="brand-desc">从应用集合，到 AI 内容空间 · Intent-driven · Content-centric · Generative OS</p>
+        <div id="landing-chips" class="landing-chips">
+          <button class="chip" data-intent="把本地旅行文件融合成杭州西湖与十里琅珰旅行计划">杭州旅行计划</button>
+          <button class="chip" data-intent="打开伦敦旅行计划并套用模板">伦敦五日 · 模板局部修改</button>
+          <button class="chip" data-intent="本地有个在森林里漫步的视频，主要说了什么">视频语义理解</button>
+          <button class="chip" data-intent="打开 Harness.md 帮我做文档优化和风格对齐">个性化文档工作台</button>
+          <button class="chip" data-intent="搜索 OpenClaw 和 Hermes Agent 的爆火是炒作还是 AI Coding 的真正落地">搜索知识模块</button>
+          <button class="chip" data-intent="咔哒 帮我继续创作没写完的文档">咔哒 · 旧材料再创作</button>
+          <button class="chip" data-intent="分析测试数据的 csv 异常项并生成结论">表格异常分析</button>
+          <button class="chip" data-intent="基于 Harness 文档做一份汇报 PPT">PPT 动态生成</button>
+          <button class="chip" data-intent="打开计算器">旧入口直达（L1）</button>
+        </div>
+      </div>
+      <div class="intent-dock">
+        <div class="intent-bar">
+          <span class="intent-dot"></span>
+          <input id="intent-input" autocomplete="off" placeholder="说出你的意图... 例如：打开文档 · 查看预算表 · 浏览文件 · 打开汇报 PPT" />
+          <button id="voice-btn" class="icon-btn" title="语音输入">🎤</button>
+          <button id="send-btn" class="send-btn">发送</button>
+        </div>
+        <div class="intent-meta">
+          <span id="model-badge" class="badge">offline-rules</span>
+          <span class="hint">支持 /newapp、/section-&lt;区块ID&gt;、/template N、/search、/open、/reindex</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="workbench" class="workbench hidden">
+      <header class="workbench-top">
+        <div class="wb-left">
+          <button id="back-btn" class="ghost-btn" title="返回画布">← 返回</button>
+          <div class="wb-titles">
+            <div class="wb-title-row">
+              <span id="surface-format" class="format-pill">MD</span>
+              <h2 id="surface-title">—</h2>
+              <select id="history-select" title="Surface 历史与连续性"><option value="">历史 Surface</option></select>
+            </div>
+            <p id="surface-subtitle"></p>
+          </div>
+        </div>
+        <div class="wb-tools">
+          <span id="surface-meta" class="meta-pill">12 栅格可编辑</span>
+          <span id="surface-route" class="meta-pill">L1</span>
+          <span id="save-state" class="meta-pill ok">已保存</span>
+          <select id="template-select" title="切换 Viewer 模板"></select>
+          <button id="regen-btn" class="ghost-btn">重新生成</button>
+          <button id="toggle-side" class="ghost-btn">面板</button>
+        </div>
+      </header>
+
+      <div class="wb-body">
+        <main class="surface-wrap">
+          <div id="surface-grid" class="grid12"></div>
+        </main>
+        <aside id="side-panels" class="side-panels">
+          <div class="side-tabs">
+            <button class="tab active" data-tab="events">RUNTIME</button>
+            <button class="tab" data-tab="workspace">WORKSPACE</button>
+            <button class="tab" data-tab="style">写作风格</button>
+            <button class="tab" data-tab="governance">治理</button>
+          </div>
+          <div class="side-panel active" data-panel="events">
+            <div class="panel-actions">
+              <button id="events-context" class="mini-btn">上下文</button>
+              <button id="events-reset" class="mini-btn">复位</button>
+              <button id="clear-events" class="mini-btn">清空</button>
+            </div>
+            <div id="event-list" class="event-list"></div>
+          </div>
+          <div class="side-panel" data-panel="workspace">
+            <div id="file-breadcrumb" class="breadcrumb">workspace</div>
+            <div id="file-list" class="file-list"></div>
+          </div>
+          <div class="side-panel" data-panel="style">
+            <div id="style-panel" class="style-panel"></div>
+          </div>
+          <div class="side-panel" data-panel="governance">
+            <div id="governance-panel"></div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="wb-footer">
+        <div class="intent-bar compact">
+          <span class="intent-dot"></span>
+          <input id="command-input" autocomplete="off" placeholder="继续输入意图，或用 /section-<区块ID> <指令> 局部修改 · 例如：/SECTION-SECTION-LONDON-ACTIONS 修改成预算" />
+          <button id="command-voice-btn" class="icon-btn" title="语音输入">🎤</button>
+          <button id="command-send-btn" class="send-btn">执行</button>
+        </div>
+        <div id="command-hint" class="command-hint">点击区块自动填充 /SECTION-&lt;ID&gt; 寻址 · 选中正文可对选区提问 · Ctrl+K / Alt+Space 唤起意图入口 · Esc 返回画布</div>
+      </footer>
+    </section>
+
+    <div id="selection-bar" class="selection-bar hidden">
+      <span>选区</span>
+      <button data-sel="总结">总结</button>
+      <button data-sel="改写">改写</button>
+      <button data-sel="解释">解释</button>
+      <button data-sel="翻译成英文">翻译</button>
+      <button data-sel="基于选区生成文档">生成文档</button>
+    </div>
+
+    <div id="confirm-modal" class="modal hidden">
+      <div class="modal-card">
+        <h3>需要用户确认</h3>
+        <p id="confirm-text" class="confirm-text"></p>
+        <div class="modal-actions">
+          <button id="confirm-cancel" class="ghost-btn">取消</button>
+          <button id="confirm-ok" class="send-btn">确认执行</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+  </div>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

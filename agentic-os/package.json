@@ -1,0 +1,40 @@
+{
+  "name": "autos-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "description": "AutOS · 智行 OS — local dynamic workspace service and shell",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "tour": "node server/index.js --tour",
+    "system": "node server/index.js --system --examples",
+    "test:contracts": "node ../distribution/contracts.mjs",
+    "release:check": "python ../scripts/release-snapshot.py --check-index",
+    "desktop": "electron desktop/main.js",
+    "canvas": "node server/index.js --examples --canvas",
+    "media": "node server/index.js --examples --media",
+    "studio": "node server/index.js --examples --studio",
+    "tasks": "node server/index.js --examples --craft",
+    "examples": "node server/index.js --examples",
+    "demo": "node server/index.js --demo",
+    "eval": "node eval/run-eval.mjs",
+    "eval:e2e": "node eval/e2e.mjs",
+    "eval:phase2": "node eval/run-eval-phase2.mjs",
+    "eval:scale": "node eval/scale.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "electron": "45.7.0"
+  },
+  "dependencies": {
+    "docx": "9.5.1",
+    "koffi": "3.5.0",
+    "node-llama-cpp": "3.22.4",
+    "pptxgenjs": "4.0.1"
+  }
+}

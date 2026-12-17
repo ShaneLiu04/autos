@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutOS · 智行 OS</title>
+<link rel="stylesheet" href="/autos.css">
+<script type="module" src="/autos.js"></script>
+<header>
+  <strong><i></i> AutOS</strong><span>智行 OS</span>
+  <small>本地工作空间</small><a href="http://127.0.0.1:7664/" title="需先运行 npm run canvas">意图画布 →</a><a id="tasks" href="/tasks.html" hidden>后台任务 →</a><a href="/index.html">经典工作台 ↗</a>
+</header>
+<main>
+  <nav aria-label="工作区文件"><b>本地资料</b><div id="files"></div></nav>
+  <section id="cover">
+    <svg viewBox="0 0 800 180" preserveAspectRatio="none" aria-hidden="true">
+      <circle cx="578" cy="62" r="33" fill="#ffba80"/>
+      <path fill="#bbd9ed" d="M0 170L185 90 260 113 421 34 552 110 710 65 800 115V180H0Z"/>
+      <path fill="#87b8d8" d="M0 180L274 140 369 93 450 123 515 84 604 116 778 20 800 30V180Z"/>
+      <path fill="#5488b7" d="M158 180L296 118 392 140 480 118 553 138 800 58V180Z"/>
+      <path fill="#245a89" d="M342 180L490 145 577 161 705 110 800 136V180Z"/>
+      <path fill="#153856" d="M513 180L800 126V180Z"/>
+    </svg>
+    <div><label id="label">AUTOS &nbsp; / &nbsp; WORKSPACE</label><h1>打开一份本地资料</h1>
+    <span id="subtitle">从上方选择 Markdown 文件，开始编排内容。</span></div>
+  </section>
+  <section id="tools" hidden>
+    <b>内容画布</b><span id="version"></span><span>拖动标题排序</span>
+    <button id="source">查看修订</button><button id="undo">↶ 撤销</button>
+  </section>
+  <section id="grid"></section>
+  <footer>
+    <div id="message" role="status"></div>
+    <form><span>本地规则</span><input id="intent" aria-label="意图" autocomplete="off" maxlength="100" placeholder="试试：只把住宿预算改为 1800 元" disabled>
+    <button disabled>预览</button></form>
+  </footer>
+</main>
+<dialog id="revision"><form method="dialog"><b>当前修订 · 原文件只读</b><button>关闭</button></form><pre></pre></dialog>
+<dialog id="preview" aria-labelledby="reviewTitle">
+  <b id="reviewTitle">预算预览</b>
+  <div id="comparison"></div>
+  <p>仅更新这一项，原文件保持不变。</p>
+  <form method="dialog">
+    <button autofocus>放弃 · Esc</button>
+    <button type="button" id="apply">确认修改</button>
+  </form>
+</dialog>
+</html>

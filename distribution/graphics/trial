@@ -1,0 +1,186 @@
+#!/bin/sh
+set -eu
+mode=$1
+echo "A09 session $(id)"
+[ "$(id -u)" = 65534 ]
+cd "$HOME"
+export XDG_RUNTIME_DIR=/tmp/runtime
+mkdir -m 700 "$XDG_RUNTIME_DIR"
+Xvfb :7 -screen 0 900x540x24 -nolisten tcp -extension GLX -fp /usr/share/fonts/misc &
+xserver=$!
+trap 'cat /tmp/session.log; xwininfo -root -tree; ps; kill "$xserver"' EXIT
+
+until_ok() {
+    for i in $(seq 1 90); do
+        if "$@" >/dev/null 2>&1; then return 0; fi
+        sleep 0.5
+    done
+    echo "A09 timeout $*"
+    exit 1
+}
+window() { xdotool search --onlyvisible --name "$1"; }
+active() { xdotool getactivewindow getwindowname | grep -q "^$1"; }
+service() {
+    for pid in $(cat "/proc/$session/task/$session/children"); do
+        if tr '\0' ' ' <"/proc/$pid/cmdline" | grep -q '/agentic-os/server/index.js --canvas'; then
+            echo "$pid"
+            return 0
+        fi
+    done
+    return 1
+}
+renderer() {
+    for proc in /proc/[0-9]*; do
+        if tr '\0' ' ' <"$proc/cmdline" | grep -q -- ' --type=renderer '; then
+            grep -Eq '^Seccomp:[[:space:]]*2$' "$proc/status" || continue
+            grep -Eq '^NoNewPrivs:[[:space:]]*1$' "$proc/status" || continue
+            echo "A09 renderer ${proc##*/} Seccomp=2 NoNewPrivs=1"
+            return 0
+        fi
+    done
+    return 1
+}
+app_window() {
+    # In app mode WM_NAME can remain "127.0.0.1_/" even for a localized
+    # document. Verify the active app's WM_CLASS and inspect its pixels.
+    xprop -id "$(xdotool getactivewindow 2>/dev/null)" WM_CLASS 2>/dev/null |
+        grep -q '"127.0.0.1", "Chromium"'
+}
+browser_trial() {
+    for attempt in $(seq 1 100); do
+        kill -0 "$session" || return 1
+        if app_window && renderer; then break; fi
+        if [ $((attempt % 20)) = 0 ]; then
+            echo "A09 waiting for page $attempt"
+            xdotool getactivewindow getwindowname || :
+            tail -n 6 /tmp/session.log
+            grep -E 'MemAvailable|SwapFree' /proc/meminfo
+        fi
+        sleep 2
+    done
+    until_ok app_window
+    echo "A09 browser $(xdotool getactivewindow getwindowname)"
+    xprop -id "$(xdotool getactivewindow)" WM_CLASS _NET_WM_PID _NET_WM_NAME
+    renderer
+    xdotool key ctrl+alt+t
+    until_ok active xterm
+    echo "A09 native $(xdotool getactivewindow getwindowname)"
+    xdotool type --delay 50 'echo Orchid > Orchid.md'
+    xdotool key Return
+    until_ok test -s "$AGENTICOS_WORKSPACE/Orchid.md"
+    xdotool key alt+Tab
+    until_ok app_window
+    echo "A09 browser returned $(xdotool getactivewindow getwindowname)"
+    xwininfo -root -tree
+    for n in $(seq 1 40); do
+        if xdotool getactivewindow getwindowname | grep -q AutOS; then break; fi
+        sleep 2
+    done
+    echo "A09 before query $(xdotool getactivewindow getwindowname)"
+    df -h /dev/shm /tmp /state
+    tail -n 8 /tmp/session.log
+    until_ok app_window
+    xdotool type --delay 100 Orchid
+    xdotool key Return
+    sleep 25
+    grep -E 'MemAvailable|SwapFree' /proc/meminfo
+    node -e 'const db=new (require("node:sqlite").DatabaseSync)(process.env.AGENTICOS_DATA+"/cognitive.db",{readOnly:true});
+      const row=db.prepare("SELECT plan FROM canvas_views LIMIT 1").get();
+      console.log("A09 browser intent",row && JSON.parse(row.plan)?.intent)'
+    xprop -id "$(xdotool getactivewindow)" WM_CLASS _NET_WM_PID _NET_WM_NAME
+    echo 'A09 FRAME'
+    xwd -root -silent | gzip | base64
+    echo 'A09 END'
+    renderer
+    app_window
+}
+choose() {
+    xmessage -center -title 'AutOS session chooser' -buttons 'AutOS:0,Exit:1' \
+        -default AutOS 'Offline X11 session chooser (test guest)' &
+    chooser=$!
+    until_ok window 'AutOS session chooser'
+    echo "A09 chooser $(window 'AutOS session chooser')"
+}
+until_ok xprop -root
+xsetroot -solid '#25415a'
+choose
+xdotool windowfocus "$(window 'AutOS session chooser')" key Return
+wait "$chooser"
+launcher=$(sed -n 's/^Exec=//p' /usr/share/xsessions/autos.desktop)
+[ "$launcher" = /usr/bin/autos-session ]
+"$launcher" >/tmp/session.log 2>&1 &
+session=$!
+echo "A09 launcher $launcher pid=$session"
+if [ "$mode" = browser ]; then
+    browser_trial
+else
+until_ok window 'AutOS Canvas -'
+xprop -root _NET_SUPPORTING_WM_CHECK
+old=$(service)
+echo "A09 service $old"
+if [ "$mode" = first ]; then
+    until_ok window 'AutOS Canvas - Ready'
+    xdotool key ctrl+alt+t
+    until_ok active xterm
+    echo "A09 native $(xdotool getactivewindow getwindowname)"
+    xdotool type --delay 40 'echo Orchid > Orchid.md'
+    xdotool key Return
+    until_ok test -s "$AGENTICOS_WORKSPACE/Orchid.md"
+    until_ok window 'AutOS Canvas - Indexed'
+    xdotool key ctrl+alt+j
+    until_ok active 'AutOS Canvas - Indexed'
+    echo "A09 focus $(xdotool getactivewindow getwindowname)"
+    xdotool type --delay 50 'Orchid'
+    xdotool key Return
+    until_ok window 'AutOS Canvas - Results'
+    xdotool type --delay 50 ':pin'
+    xdotool key Return
+    until_ok window 'AutOS Canvas - Saved'
+    xdotool type --delay 50 ':open 1'
+    xdotool key Return
+fi
+until_ok window 'AutOS Canvas - Saved'
+saved=$(xdotool getwindowname "$(window 'AutOS Canvas - Saved')" | awk '{print $NF}')
+echo "A09 saved $saved"
+xwininfo -root -tree
+if [ "$mode" = first ]; then
+    xdotool type --delay 50 ':show 1'
+    xdotool key Return
+    until_ok window 'AutOS Canvas - Evidence'
+    echo 'A09 source evidence opened'
+    echo 'A09 FRAME'
+    xwd -root -silent | gzip | base64
+    echo 'A09 END'
+    kill -TERM "$old"
+    until_ok test ! -d "/proc/$old"
+    until_ok service
+    new=$(service)
+    [ "$old" != "$new" ]
+    until_ok window "AutOS Canvas - Saved $saved"
+    echo "A09 restarted $old -> $new, recalled $saved"
+    xdotool key ctrl+alt+Delete
+    until_ok window '^xmessage$'
+    xdotool key Return
+    until_ok active 'AutOS Canvas'
+    kill -0 "$session"
+    echo 'A09 cancelled logout'
+fi
+fi
+xdotool key ctrl+alt+Delete
+until_ok window '^xmessage$'
+dialog=$(window '^xmessage$')
+height=$(xdotool getwindowgeometry --shell "$dialog" | sed -n 's/^HEIGHT=//p')
+xwininfo -id "$dialog" -tree
+xdotool mousemove --window "$dialog" 80 $((height-12)) click 1
+until_ok test ! -d "/proc/$session"
+wait "$session"
+cat /tmp/session.log
+if wget -q -T 2 -O /dev/null http://127.0.0.1:7664/; then exit 1; fi
+echo 'A09 logged out, listener closed'
+choose
+xwininfo -root -tree
+kill "$chooser"
+wait "$chooser" || :
+trap - EXIT
+kill "$xserver"
+wait "$xserver" || :

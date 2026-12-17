@@ -1,0 +1,7 @@
+{
+  "_comment": "External field-alias config for phase-2 unseen fields (loaded from JSON, not hardcoded in retrieval code)",
+  "conversion_rate": "转化率 转化 conversion_rate",
+  "arpu": "客单价 arpu average_order_value",
+  "gross_margin": "毛利率 毛利 gross_margin margin",
+  "latency_budget_ms": "时延预算 延迟预算 latency_budget_ms"
+}

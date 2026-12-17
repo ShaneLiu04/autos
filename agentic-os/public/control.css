@@ -1,0 +1,119 @@
+:root {
+  color-scheme: dark;
+  --mint: #79f4d8;
+  --muted: #a8bed3;
+  --line: #aacfff29;
+  --warm: #ffc787;
+  font: 14px/1.55 "Segoe UI", "Microsoft YaHei", sans-serif;
+  color: #effaff;
+  background: #060c17;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 88% 12%, #13798430, transparent 51%),
+    linear-gradient(135deg, #101f39, #060c17 70%) fixed;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+main, header { width: min(1080px, 92%); margin: auto }
+main { padding: 28px 0 80px }
+header, nav, .row, .actions, label, .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap }
+header { min-height: 68px; border-bottom: 1px solid var(--line); gap: 20px }
+.brand { margin-right: auto; font-weight: 650; font-size: 18px; color: inherit; gap: 8px }
+svg { width: 27px; color: var(--mint) }
+a { color: var(--muted); text-decoration: none }
+a:hover, nav a[aria-current], .active { color: var(--mint) }
+nav {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #091525f7;
+  margin-top: 20px;
+  border-bottom: 1px solid var(--line);
+  gap: 0;
+}
+nav a { padding: 13px 18px; border-bottom: 2px solid transparent; font-weight: 600 }
+nav a[aria-current] { border-color: currentColor; background: #79f4d809 }
+#notice:not(:empty) {
+  position: sticky;
+  top: 51px;
+  z-index: 1;
+  background: #132d3b;
+  padding: 10px 16px;
+  color: var(--mint);
+  box-shadow: 0 6px 24px #0003;
+}
+#notice.error, .warning { color: var(--warm) }
+fieldset, h1, h2, h3, p, dd { margin: 0; padding: 0; border: 0; min-width: 0 }
+h1 { font-size: clamp(26px, 4vw, 34px); letter-spacing: -.03em }
+h2 { font-size: 21px; font-weight: 600 }
+h3 { font-size: 16px; font-weight: 600 }
+p, small, dt { font-size: 13px; color: var(--muted) }
+p { margin: 7px 0 }
+section { padding-top: 28px; scroll-margin-top: 95px }
+article {
+  margin-top: 14px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  background: #0f1e31e6;
+  border-radius: 16px;
+  min-width: 0;
+}
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px }
+.grid article { display: flex; flex-direction: column; align-items: flex-start }
+.grid article > :not(button) { width: 100% }
+.grid article > button, #review > .actions { margin-top: auto }
+.grid article > p:last-of-type { padding-bottom: 10px }
+.row { justify-content: space-between }
+.grow { flex: 1 1 300px; min-width: 0 }
+.badge { border-radius: 20px; padding: 4px 12px; background: #94c4ef12; font-size: 13px }
+button, select {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  background: #192d44;
+  border: 1px solid #accff03d;
+  padding: 8px 14px;
+  border-radius: 9px;
+}
+.primary { color: #062229; font-weight: 650; background: var(--mint) }
+.danger { color: #ffb6b0; background: transparent }
+button:hover:enabled, select:hover:enabled { border-color: var(--mint); filter: brightness(1.12) }
+button:disabled, select:disabled { opacity: .48; cursor: default }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px }
+input { width: 17px; height: 17px; accent-color: var(--mint); margin: 0; flex: none }
+label, summary { cursor: pointer }
+#drafts, #manifest, #events { overflow: auto; max-height: 268px; margin: 12px 0 }
+#events { max-height: 440px }
+#drafts label, details { padding: 10px 4px; border-bottom: 1px solid var(--line) }
+#drafts label:hover, details:hover { background: #aedfff08 }
+#drafts label { flex-wrap: nowrap }
+#drafts small { margin-left: auto; white-space: nowrap }
+#formats { margin: 4px 0 20px; gap: 24px }
+#review { background: linear-gradient(145deg, #10333c99, #0d1a2e); border-color: #79f4d837 }
+#manifest:empty { display: none }
+#manifest:empty + p { margin: auto; padding: 36px 18px; text-align: center; max-width: 340px }
+bdi { display: block; unicode-bidi: isolate; white-space: pre-wrap }
+#directory, #manifest bdi { font: 13px/1.7 Consolas, monospace; margin-top: 6px }
+dl { display: grid; grid-template-columns: repeat(3, 1fr); margin: 14px 0; gap: 10px }
+dl div { background: #92cafa0a; border-radius: 9px; padding: 10px }
+dd { font-size: 20px; color: var(--mint) }
+#viewer-stats { margin-top: 0 }
+summary small { margin-left: 10px }
+@media (max-width: 740px) {
+  main { padding-top: 16px }
+  header { gap: 10px; font-size: 12px; padding: 10px 0 }
+  .brand { font-size: 15px; gap: 4px }
+  .brand svg { width: 21px }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 0 }
+  article { padding: 15px }
+  nav { display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-size: 13px }
+  nav a { padding: 9px 0 }
+  #notice:not(:empty) { top: 81px }
+  section { scroll-margin-top: 130px }
+  button, select { padding: 8px 10px }
+  dl { gap: 5px }
+  dl div { padding: 7px }
+  dt { font-size: 12px }
+}

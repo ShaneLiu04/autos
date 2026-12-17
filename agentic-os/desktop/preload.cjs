@@ -1,0 +1,13 @@
+const {contextBridge, ipcRenderer} = require('electron');
+
+contextBridge.exposeInMainWorld('autos', {
+  choose: () => ipcRenderer.invoke('choose-file'),
+  clear: () => ipcRenderer.invoke('forget-file'),
+  run: text => ipcRenderer.invoke('run-intent', text),
+  hide: () => ipcRenderer.invoke('hide-panel'),
+  tasks: () => ipcRenderer.invoke('open-tasks'),
+  canvas: intent => ipcRenderer.invoke('open-canvas',intent),
+  quit: () => ipcRenderer.invoke('quit-panel'),
+  onShow: fn => ipcRenderer.on('activate-panel', (_event, key) => fn(key)),
+  onClear: fn => ipcRenderer.on('clear-panel', () => fn())
+});

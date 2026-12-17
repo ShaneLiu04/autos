@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>后台任务 · AutOS</title>
+<link rel="stylesheet" href="/autos.css">
+<link rel="stylesheet" href="/tasks.css">
+<script type="module" src="/tasks.js"></script>
+<header>
+  <strong><i></i> AutOS</strong><span>智行 OS　/　后台任务</span>
+  <small id="health">正在连接</small><a href="/">← 工作空间</a>
+</header>
+<main>
+  <section class="compose">
+    <div><label>AUTOS　/　CRAFT ENGINE</label><h1>预算核对</h1></div>
+    <div class="source"><b id="file">读取当前资料…</b><p>仅在批准后将预算项交给本地执行器</p></div>
+    <form>
+      <label for="cap">上限 ¥</label><input id="cap" type="number" value="3000" min="1" max="999999999" required>
+      <button id="submit" disabled>提交后台任务</button>
+    </form>
+  </section>
+  <div id="message" role="status"></div>
+  <div class="columns">
+    <aside><label>任务队列　/　最近 50 项</label><div id="jobs"></div></aside>
+    <section id="detail"></section>
+  </div>
+</main>
+<dialog id="history"><form method="dialog"><b>事件记录 · 本机时间</b><button>关闭</button></form><pre></pre></dialog>
+<dialog id="approval" aria-labelledby="reviewTitle">
+  <h2 id="reviewTitle">确认本次预算核对</h2>
+  <p id="reference"></p>
+  <b id="revision"></b>
+  <dl id="items"></dl>
+  <div id="summary"></div>
+  <p>仅向本机执行器提供以上项目名、金额和上限，执行一次并生成报告。不传原文、不改文件、不联网。</p>
+  <div class="actions">
+    <button id="back" autofocus>返回检查 (Esc)</button>
+    <button id="confirm">确认并执行一次</button>
+  </div>
+</dialog>
+</html>

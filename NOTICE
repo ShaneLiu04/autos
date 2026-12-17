@@ -1,0 +1,11 @@
+AutOS
+Copyright (c) 2026 ShaneLiu04 and AutOS contributors
+
+The desktop window lifecycle in agentic-os/desktop/main.js incorporates
+adaptations from desktop/src/main/index.ts,
+revision 9d1c11d.
+Copyright (c) 2025-2026 ShaneLiu04 and the original desktop contributors
+
+AutOS does not include the separately built Java runtime backend or the
+downloadable model weights. Their licenses are independent of this project.
+Third-party libraries and materials keep their respective notices and terms.

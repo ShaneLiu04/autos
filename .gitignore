@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+build/
+dist/
+.opencode/
+node_modules/
+.venv/
+venv/
+ledger.jsonl
+/agentic-os/workspace/
+/agentic-os/data/
+/agentic-os/demo/
+# Local research material must stay out of releases.
+/agentic-os/docs/
+/docs/idea-original/
+/docs/matrix-os/

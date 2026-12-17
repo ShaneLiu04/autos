@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Studio · AutOS</title>
+  <link rel="stylesheet" href="/studio.css">
+  <script defer src="/studio.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <svg width="31" height="31" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M2 26 14 4h6L8 26Z" fill="#ff9075"/>
+        <path d="M12 26 22 8l9 18h-7l-3-7-3 7Z" fill="#faf6eb"/>
+      </svg>
+      AutOS <span>/</span> <em data-t="studio">Studio</em>
+    </div>
+    <a href="/canvas.html" data-t="back">← Canvas</a>
+    <a href="/control.html" data-t="control">Control center</a>
+    <div class="spacer"></div>
+    <span id="version"></span>
+    <button id="undo" disabled data-t="undo"></button>
+    <details id="export">
+      <summary data-t="export"></summary>
+      <div><button id="docx" disabled>Word · .docx</button><button id="md" disabled>Markdown · .md</button></div>
+    </details>
+    <button id="lang">中文</button>
+  </header>
+  <nav>
+    <button id="showDrafts" data-t="drafts"></button>
+    <button id="showTools" data-t="tools"></button>
+  </nav>
+  <div class="workspace">
+    <aside id="rail">
+      <h2><span data-t="drafts"></span><small id="draftCount"></small></h2>
+      <div id="drafts"></div>
+      <h2><span data-t="outline"></span><small id="sectionCount"></small></h2>
+      <div id="outline"></div>
+    </aside>
+    <main>
+      <div id="empty" role="status"></div>
+      <article hidden>
+        <div class="running">
+          <span id="filename" dir="auto"></span>
+          <span id="saved"></span>
+          <button id="save" data-t="save"></button>
+        </div>
+        <h1 id="title" dir="auto"></h1>
+        <div class="sectionLine">
+          <span id="number"></span>
+          <h3 id="sectionTitle" dir="auto"></h3>
+          <small id="count"></small>
+        </div>
+        <div id="issues"></div>
+        <div id="pages">
+          <label id="original" hidden>
+            <span data-t="original"></span>
+            <textarea readonly id="before" dir="auto"></textarea>
+          </label>
+          <label id="paper">
+            <span id="editLabel" data-t="body" class="sr"></span>
+            <textarea id="editor" dir="auto"></textarea>
+          </label>
+        </div>
+        <div id="attached"></div>
+        <div id="composer">
+          <textarea rows="2" id="instruction"></textarea>
+          <div class="actions">
+            <div class="modes">
+              <button id="continue" aria-pressed="true" data-t="continue"></button>
+              <button id="rewrite" aria-pressed="false" data-t="rewrite"></button>
+            </div>
+            <span id="scope"></span>
+            <button id="generate" class="primary" data-t="generate"></button>
+          </div>
+        </div>
+        <div id="progress" class="actions" hidden>
+          <span class="pulse"></span><span id="working" role="status"></span>
+          <button id="stop" data-t="stop"></button>
+        </div>
+        <div id="review" class="actions" hidden>
+          <span id="engine"></span>
+          <button id="discard" data-t="discard"></button>
+          <button id="approve" class="primary" data-t="approve"></button>
+        </div>
+      </article>
+    </main>
+    <aside id="tools">
+      <h2 data-t="style"></h2>
+      <select id="style"></select>
+      <div id="profile"></div>
+      <h2><span data-t="sources"></span><small id="sourceCount"></small></h2>
+      <div id="sources"></div>
+      <footer id="model"></footer>
+    </aside>
+  </div>
+  <div id="notice" hidden><span role="alert" id="message"></span><button id="close">×</button></div>
+</body>
+</html>

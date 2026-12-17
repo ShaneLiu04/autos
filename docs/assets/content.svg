@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="798" viewBox="0 0 1200 798"
+ role="img" aria-labelledby="title desc" font-family="Segoe UI, Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="title">AutOS  /  Content lifecycle</title>
+<desc id="desc">A saved question follows new data. A citation points to an exact version.</desc>
+<defs><marker id="arrow" orient="auto-start-reverse" markerWidth="8" markerHeight="8" refX="6" refY="4">
+<path d="M1 1 6 4 1 7" fill="none" stroke="#4b7185" stroke-width="1.4"/></marker></defs>
+<rect x="0" y="0" width="1200" height="798" rx="24" fill="#f3f7fa" stroke="none" stroke-width="1.6"/>
+<rect x="32" y="32" width="54" height="54" rx="14" fill="#122c43" stroke="none" stroke-width="1.6"/>
+<text x="59" y="68" font-size="24" fill="#7ef3db" font-weight="700" text-anchor="middle" data-limit="1130">02</text>
+<text x="108" y="55" font-size="31" fill="#122c43" font-weight="700" text-anchor="start" data-limit="1130">AutOS  /  Content lifecycle</text>
+<text x="108" y="85" font-size="19" fill="#425d72" font-weight="400" text-anchor="start" data-limit="1130">A saved question follows new data. A citation points to an exact version.</text>
+<text x="34" y="133" font-size="18" fill="#2859a5" font-weight="700" text-anchor="start" data-limit="1130">QUERY TIME    /    Answer from the current workspace</text>
+<rect x="32" y="153" width="248" height="126" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="156.0" y="195.0" font-size="23" fill="#2859a5" font-weight="700" text-anchor="middle" data-limit="228">Intent</text>
+<text x="156.0" y="227.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Question or correction</text>
+<text x="156.0" y="255.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Scope and time range</text>
+<rect x="328" y="153" width="248" height="126" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="452.0" y="195.0" font-size="23" fill="#2859a5" font-weight="700" text-anchor="middle" data-limit="228">Retrieve</text>
+<text x="452.0" y="227.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Terms + vectors</text>
+<text x="452.0" y="255.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Rank candidate facts</text>
+<path d="M280 216 H326" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)"/>
+<rect x="624" y="153" width="248" height="126" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="748.0" y="195.0" font-size="23" fill="#2859a5" font-weight="700" text-anchor="middle" data-limit="228">Verify</text>
+<text x="748.0" y="227.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Permission + digest</text>
+<text x="748.0" y="255.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Line or time range</text>
+<path d="M576 216 H622" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)"/>
+<rect x="920" y="153" width="248" height="126" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="1044.0" y="195.0" font-size="23" fill="#2859a5" font-weight="700" text-anchor="middle" data-limit="228">Compose</text>
+<text x="1044.0" y="227.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Charts · Clips · Drafts</text>
+<text x="1044.0" y="255.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Review and export</text>
+<path d="M872 216 H918" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M452 339 V281" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M748 339 V281" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M1044 281 V339" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="32" y="340" width="850" height="188" rx="14" fill="#e2f4f0" stroke="#acd9d1" stroke-width="1.6"/>
+<text x="58" y="375" font-size="22" fill="#006b63" font-weight="700" text-anchor="start" data-limit="1130">Content store   /   SQLite</text>
+<rect x="48" y="393" width="260" height="119" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="178.0" y="431.5" font-size="23" fill="#006b63" font-weight="700" text-anchor="middle" data-limit="240">Index</text>
+<text x="178.0" y="463.5" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="242">FTS5 · Embeddings</text>
+<text x="178.0" y="491.5" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="242">Model signature</text>
+<rect x="327" y="393" width="260" height="119" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="457.0" y="431.5" font-size="23" fill="#006b63" font-weight="700" text-anchor="middle" data-limit="240">Knowledge</text>
+<text x="457.0" y="463.5" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="242">Summaries · Metrics</text>
+<text x="457.0" y="491.5" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="242">Dates · Relations</text>
+<rect x="606" y="393" width="260" height="119" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="736.0" y="431.5" font-size="23" fill="#006b63" font-weight="700" text-anchor="middle" data-limit="240">Provenance</text>
+<text x="736.0" y="463.5" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="242">SHA-256 · File ID</text>
+<text x="736.0" y="491.5" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="242">Lines · Timestamps</text>
+<rect x="920" y="340" width="248" height="188" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="1044.0" y="399.0" font-size="23" fill="#006b63" font-weight="700" text-anchor="middle" data-limit="228">Work history</text>
+<text x="1044.0" y="431.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Saved intents</text>
+<text x="1044.0" y="459.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Draft revisions</text>
+<text x="1044.0" y="487.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Task decisions</text>
+<text x="34" y="570" font-size="18" fill="#2859a5" font-weight="700" text-anchor="start" data-limit="1130">IDLE TIME    /    Reuse unchanged work</text>
+<rect x="32" y="590" width="248" height="126" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="156.0" y="632.0" font-size="23" fill="#006b63" font-weight="700" text-anchor="middle" data-limit="228">Sources</text>
+<text x="156.0" y="664.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Authorized files</text>
+<text x="156.0" y="692.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Text · Media · Tables</text>
+<rect x="328" y="590" width="248" height="126" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="452.0" y="632.0" font-size="23" fill="#006b63" font-weight="700" text-anchor="middle" data-limit="228">Refresh</text>
+<text x="452.0" y="664.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Decode changed files</text>
+<text x="452.0" y="692.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Rebuild affected rows</text>
+<rect x="624" y="590" width="248" height="126" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="748.0" y="632.0" font-size="23" fill="#006b63" font-weight="700" text-anchor="middle" data-limit="228">Invalidate</text>
+<text x="748.0" y="664.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Deletion · Revocation</text>
+<text x="748.0" y="692.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Drop stale references</text>
+<rect x="920" y="590" width="248" height="126" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="1044.0" y="632.0" font-size="23" fill="#98500a" font-weight="700" text-anchor="middle" data-limit="228">Writer KV · opt-in</text>
+<text x="1044.0" y="664.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">Exact token prefix</text>
+<text x="1044.0" y="692.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="230">RAM only · 120 s idle</text>
+<path d="M280 653 H326" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M576 653 H622" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M452 590 V530" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M748 590 V530" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)"/>
+<text x="34" y="766" font-size="18" fill="#425d72" font-weight="400" text-anchor="start" data-limit="1130">Refreshing an index does not train a model. Exported copies are outside the workspace.</text>
+</svg>

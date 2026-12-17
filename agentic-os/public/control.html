@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title data-zh="AutOS · 控制中心">AutOS · Control center</title>
+  <link rel="stylesheet" href="/control.css">
+  <script type="module" src="/control.js"></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/canvas.html">
+      <svg viewBox="0 0 32 28" aria-hidden="true"><path fill="currentColor" d="M0 26 13 2h6L6 26zM14 26l7-13 10 13h-7l-3-4-2 4z"/></svg>AutOS
+    </a>
+    <a href="/canvas.html#sources" data-zh="管理来源 ↗">Manage sources ↗</a>
+    <a href="/studio.html" data-zh="创作室 ↗">Studio ↗</a>
+    <button id="lang" data-zh="English">中文</button>
+  </header>
+  <main>
+    <div class="row">
+      <h1 data-zh="控制中心">Control center</h1>
+      <div class="actions"><small id="status" role="status"></small><button id="refresh" data-zh="刷新状态">Refresh status</button></div>
+    </div>
+    <nav>
+      <a href="#exports" data-zh="批量导出">Batch export</a>
+      <a href="#memory" data-zh="个性化与缓存">Personalization & cache</a>
+      <a href="#web" data-zh="网页来源">Web sources</a>
+      <a href="#ledger" data-zh="操作记录">Activity ledger</a>
+    </nav>
+    <div id="notice" role="status"></div>
+    <fieldset id="controls" disabled>
+      <section id="exports">
+        <div class="row"><h2 data-zh="批量导出">Batch export</h2><span id="permission" class="badge"></span></div>
+        <article class="row">
+          <div class="grow">
+            <h3 data-zh="本地导出目录">Local destination</h3>
+            <bdi id="directory"></bdi>
+            <p data-zh="启动前用 AUTOS_EXPORT_DIR 指定工作区外的专用目录。授权后仍须逐批审批。">Set AUTOS_EXPORT_DIR to a dedicated folder outside the workspace before startup. Each batch still needs approval.</p>
+          </div>
+          <div class="actions">
+            <button id="grant" data-zh="授权目录">Grant access</button>
+            <button id="revoke" class="danger" data-zh="撤销授权">Revoke</button>
+          </div>
+        </article>
+        <div class="grid">
+          <article>
+            <div class="row"><h3 data-zh="01 · 选择草稿">01 · Select drafts</h3><small id="count"></small></div>
+            <div id="drafts"></div>
+            <div id="formats" class="actions">
+              <label><input type="checkbox" value="md" checked>Markdown</label>
+              <label><input type="checkbox" value="docx">Word (.docx)</label>
+            </div>
+            <button class="primary" id="preview" data-zh="预览文件 →">Preview files →</button>
+          </article>
+          <article id="review">
+            <div class="row"><h3 data-zh="02 · 核对并审批">02 · Review & approve</h3><small id="expiry"></small></div>
+            <div id="manifest"></div>
+            <p id="hint"></p>
+            <div class="actions">
+              <button id="approve" class="primary" data-zh="批准并写入">Approve & write</button>
+              <button id="reject" data-zh="拒绝此批次">Reject batch</button>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section id="memory">
+        <h2 data-zh="个性化与缓存">Personalization & cache</h2>
+        <article>
+          <div class="row">
+            <h3 data-zh="当前工作区">Current workspace</h3>
+            <label><span data-zh="优先显示">Show first</span>
+              <select id="first">
+                <option value="auto" data-zh="自动">Automatic</option>
+                <option value="trend" data-zh="趋势">Trend</option>
+                <option value="timeline" data-zh="时间线">Timeline</option>
+                <option value="evidence" data-zh="证据">Evidence</option>
+              </select>
+            </label>
+          </div>
+          <dl id="personal"></dl>
+          <div class="row">
+            <p class="grow" data-zh="清除查询、置顶文件夹、引用、样本偏好和待审记录。保留草稿、已有授权和源文件。">Clear queries, pinned folders, citations, sample preference and pending reviews. Keep drafts, approvals and source files.</p>
+            <button class="danger" id="forget" data-zh="清除个性化数据">Forget personalization</button>
+          </div>
+        </article>
+        <div class="grid">
+          <article>
+            <h3 data-zh="内容与视图缓存">Content & viewer cache</h3>
+            <dl id="content-stats"></dl>
+            <dl id="viewer-stats"></dl>
+            <p id="layout"></p>
+            <button id="clear-viewer" data-zh="清空视图缓存">Clear viewer cache</button>
+          </article>
+          <article>
+            <div class="row"><h3 data-zh="写作模型 · KV 前缀">Writer · KV prefix</h3><small id="writer-state"></small></div>
+            <dl id="writer-stats"></dl>
+            <p id="generation"></p>
+            <p data-zh="仅复用提示前缀，不缓存答案。清空会停止生成并释放进程，累计计数保留。">Reuses prompt prefixes, not answers. Clearing stops generation and releases the process. Totals remain.</p>
+            <button id="clear-kv" data-zh="清空 KV 缓存">Clear KV cache</button>
+          </article>
+        </div>
+      </section>
+      <section id="web">
+        <div class="row"><h2 data-zh="网页来源">Web sources</h2><small id="allowed"></small></div>
+        <p data-zh="逐页批准后才会访问。刷新失败时可离线阅读上次快照。撤销将删除快照。">Approve each page before fetching. If a refresh fails, the last snapshot stays available offline. Revoking deletes it.</p>
+        <div id="pages"></div>
+      </section>
+      <section id="ledger">
+        <div class="row"><h2 data-zh="操作记录">Activity ledger</h2><button id="audit" data-zh="下载全部 JSONL ↓">Download all JSONL ↓</button></div>
+        <p data-zh="最近 50 条，最新在前。完整记录包含私人路径和文件名，请妥善保存。">Latest 50 events, newest first. The full ledger contains private paths and filenames. Store it securely.</p>
+        <article id="events"></article>
+      </section>
+    </fieldset>
+  </main>
+</body>
+</html>

@@ -1,0 +1,29 @@
+* {box-sizing:border-box}
+body {margin:0;background:#f3f7fc;color:#163553;font:15px "Segoe UI","Microsoft YaHei",sans-serif;border:1px solid #a7bcd7;height:100vh;overflow:hidden}
+main {padding:0 26px}
+header,nav,form,section {display:flex;align-items:center;gap:12px}
+header {height:70px;padding:0 25px;-webkit-app-region:drag}
+i {width:25px;height:24px;background:#1862e2;clip-path:polygon(0 100%,40% 0,60% 0,100% 100%,72% 100%,50% 41%,28% 100%)}
+strong {font-size:23px;letter-spacing:-1px}
+b,small,p,#detail {color:#576e86;font-size:14px;font-weight:400}
+button {cursor:pointer;background:transparent;border:0;color:#345570;font:inherit;padding:6px;-webkit-app-region:no-drag}
+button:hover {color:#035add}
+#back,small {margin-left:auto}
+kbd {font:13px "Segoe UI";color:#365b89;background:#e3ebf7;border-radius:6px;padding:3px 8px}
+form {background:white;border:1px solid #84ace4;padding:10px 12px 10px 19px;border-radius:16px;box-shadow:0 6px 18px #21467a0e}
+input {flex:1;font:20px "Microsoft YaHei";border:none;outline:none;color:#14395c}
+form button {background:#195fda;color:white;border-radius:10px;padding:10px 20px}
+form button:hover {background:#104ebd;color:white}
+nav {height:66px}
+#pick,#forget {font-size:14px;color:#1c57ab}
+#name {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:315px}
+section {align-items:stretch;height:280px;gap:20px}
+aside {width:227px}
+aside button {text-align:left;width:100%;background:white;padding:15px 12px;border:1px solid #d8e2ef;border-radius:12px;margin-bottom:10px}
+aside kbd {float:right;font-size:12px}
+aside .active {background:#e3edff;border-color:#8ab6fb;color:#124caa}
+em,label {font:600 14px "Segoe UI";letter-spacing:1px;color:#2365cc;margin-right:7px}
+p {margin:7px 6px;line-height:1.75}
+article {flex:1;min-width:0;display:flex;flex-direction:column;background:white;border:1px solid #dae4f2;border-radius:16px;padding:19px 23px}
+h1 {font-size:23px;margin:6px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}
+pre {font:16px/1.8 "Microsoft YaHei";margin:12px 0 0;color:#244869;white-space:pre-wrap;overflow:auto;overflow-wrap:anywhere;border-top:1px solid #e5ebf3;padding-top:9px}

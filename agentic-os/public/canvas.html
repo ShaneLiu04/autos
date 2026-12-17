@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AutOS · 意图画布</title>
+  <link rel="stylesheet" href="/canvas.css">
+  <link rel="stylesheet" href="/media.css">
+  <script type="module" src="/canvas.js"></script>
+</head>
+<body>
+  <svg id="sky" aria-hidden="true" viewBox="0 0 1280 666" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="aurora">
+        <stop stop-color="#489dff"/>
+        <stop offset=".49" stop-color="#abfaff"/>
+        <stop offset="1" stop-color="#4ce5bf"/>
+      </linearGradient>
+    </defs>
+    <g id="waves" fill="none" stroke="url(#aurora)"></g>
+  </svg>
+  <header>
+    <a href="http://127.0.0.1:7663/" title="打开 A03 工作台（需启动任务服务）" aria-label="AutOS · 打开工作台">
+      <svg viewBox="0 0 32 28" aria-hidden="true"><path fill="currentColor" d="M0 26 13 2h6L6 26zM14 26l7-13 10 13h-7l-3-4-2 4z"/></svg>
+      AutOS
+    </a>
+    <span id="sync" role="status">正在连接</span>
+    <button id="control" title="授权、缓存和操作记录">控制中心</button>
+    <button id="studio" title="打开创作室 · Continue writing">Studio ↗</button>
+    <button id="clips" hidden>已引用 0</button>
+    <button id="folders" aria-haspopup="dialog">语义目录 <span id="folderCount">0</span></button>
+    <button id="sources" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></svg>
+      数据源 <span id="count"></span>
+    </button>
+  </header>
+  <main>
+    <div id="welcome">
+      <h1>AutOS</h1>
+      <p>此刻，你想完成什么？</p>
+    </div>
+    <div id="surface" hidden>
+      <div class="heading">
+        <div><small id="context"></small><h1 id="title"></h1></div>
+        <button id="pin">＋ 固定为语义目录</button>
+        <button id="export" hidden>下载可编辑 PPTX</button>
+        <button id="reset">清空画布</button>
+      </div>
+      <div id="outline" hidden></div>
+      <div id="sections"></div>
+    </div>
+  </main>
+  <footer>
+    <div id="message" role="alert"></div>
+    <div id="presets">
+      <button id="suggestion">分析项目过去半年的进展</button>
+      <button>只看指标趋势</button>
+      <button>生成汇报稿</button>
+      <button>恢复全景</button>
+    </div>
+    <form>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2Q11 11 20 12Q11 13 10 22Q9 13 0 12Q9 11 10 2M20 0Q20 4 24 4Q20 4 20 8Q20 4 16 4Q20 4 20 0"/></svg>
+      <input id="intent" aria-label="输入意图" placeholder="说出你的意图…" autocomplete="off" autofocus required maxlength="240">
+      <button type="button" id="dictate" aria-label="本机语音输入" title="本机中文听写，仅填入意图栏，不自动执行">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg>
+      </button>
+      <button aria-label="执行意图"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
+    </form>
+  </footer>
+  <dialog id="library" aria-labelledby="folderTitle">
+    <div class="heading"><h2 id="folderTitle">语义目录</h2><button aria-label="关闭">×</button></div>
+    <p>保存意图和范围，不复制资料。打开时使用最新索引与当前授权。</p>
+    <div id="saved"></div>
+  </dialog>
+  <dialog id="access" aria-labelledby="accessTitle">
+    <div class="heading"><h2 id="accessTitle">数据源</h2><button aria-label="关闭">×</button></div>
+    <p id="stats"></p>
+    <div id="files"></div>
+    <p>关闭后，画布将不再使用该来源。原文件不会被修改。</p>
+    <span id="accessError" role="alert"></span>
+  </dialog>
+  <dialog id="detail" aria-labelledby="filename">
+    <div class="heading"><h2 id="filename"></h2><button aria-label="关闭">×</button></div>
+    <pre tabindex="0"></pre>
+    <button id="month" hidden>关联同月资料</button>
+  </dialog>
+</body>
+</html>

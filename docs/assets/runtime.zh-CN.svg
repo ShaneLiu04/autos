@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="804" viewBox="0 0 1200 804"
+ role="img" aria-labelledby="title desc" font-family="Segoe UI, Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif">
+<title id="title">AutOS  /  系统运行架构</title>
+<desc id="desc">从用户意图到可审阅的变更，原始资料保持不变。</desc>
+<defs><marker id="arrow" orient="auto-start-reverse" markerWidth="8" markerHeight="8" refX="6" refY="4">
+<path d="M1 1 6 4 1 7" fill="none" stroke="#4b7185" stroke-width="1.4"/></marker></defs>
+<rect x="0" y="0" width="1200" height="804" rx="24" fill="#f3f7fa" stroke="none" stroke-width="1.6"/>
+<rect x="32" y="32" width="54" height="54" rx="14" fill="#122c43" stroke="none" stroke-width="1.6"/>
+<text x="59" y="68" font-size="24" fill="#7ef3db" font-weight="700" text-anchor="middle" data-limit="1130">01</text>
+<text x="108" y="55" font-size="31" fill="#122c43" font-weight="700" text-anchor="start" data-limit="1130">AutOS  /  系统运行架构</text>
+<text x="108" y="85" font-size="19" fill="#425d72" font-weight="400" text-anchor="start" data-limit="1130">从用户意图到可审阅的变更，原始资料保持不变。</text>
+<rect x="32" y="119" width="336" height="90" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="200.0" y="157.0" font-size="23" fill="#006b63" font-weight="700" text-anchor="middle" data-limit="316">统一意图入口</text>
+<text x="200.0" y="189.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="318">全局快捷键 · 文字 · 本地听写¹</text>
+<rect x="832" y="119" width="336" height="90" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="1000.0" y="157.0" font-size="23" fill="#006b63" font-weight="700" text-anchor="middle" data-limit="316">动态内容空间</text>
+<text x="1000.0" y="189.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="318">画布 · 时间轴 · 创作室</text>
+<path d="M200 209 V252" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M1000 252 V209" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M832 164 H600 V252" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)"/>
+<text x="600" y="148" font-size="19" fill="#425d72" font-weight="600" text-anchor="middle" data-limit="1130">审阅 · 纠正 · 停止</text>
+<rect x="32" y="254" width="336" height="162" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="200.0" y="300.0" font-size="23" fill="#2859a5" font-weight="700" text-anchor="middle" data-limit="316">意图运行时</text>
+<text x="200.0" y="332.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="318">解析范围与上下文</text>
+<text x="200.0" y="360.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="318">规则 → 分流 → 规划</text>
+<text x="200.0" y="388.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="318">新指令取代过期请求</text>
+<rect x="432" y="254" width="336" height="162" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="600.0" y="300.0" font-size="23" fill="#2859a5" font-weight="700" text-anchor="middle" data-limit="316">执行运行时</text>
+<text x="600.0" y="332.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="318">能力选择与任务编排</text>
+<text x="600.0" y="360.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="318">等待用户确认</text>
+<text x="600.0" y="388.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="318">跟踪任务与交付结果</text>
+<rect x="832" y="254" width="336" height="162" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="1000.0" y="300.0" font-size="23" fill="#2859a5" font-weight="700" text-anchor="middle" data-limit="316">界面运行时</text>
+<text x="1000.0" y="332.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="318">数据绑定与组件装配</text>
+<text x="1000.0" y="360.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="318">回查证据与变更</text>
+<text x="1000.0" y="388.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="318">导出 Word · PPTX · Markdown</text>
+<path d="M368 335 H430" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M768 335 H830" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)"/>
+<path d="M200 418 V480" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M504 418 V451 H424 V480" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M692 418 V480" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M1000 418 V480" fill="none" stroke="#4b7185" stroke-width="2.4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<rect x="32" y="482" width="492" height="142" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="278.0" y="532.0" font-size="23" fill="#006b63" font-weight="700" text-anchor="middle" data-limit="472">内容运行时</text>
+<text x="278.0" y="564.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="474">索引 · 解析 · 核验来源版本</text>
+<text x="278.0" y="592.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="474">文件 · 图片 · 语音 · 时间片段</text>
+<rect x="550" y="482" width="284" height="142" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="692.0" y="532.0" font-size="23" fill="#006b63" font-weight="700" text-anchor="middle" data-limit="264">本地推理</text>
+<text x="692.0" y="564.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="266">写作 · 图文检索 · 转写</text>
+<text x="692.0" y="592.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="266">可选 CPU 工作进程</text>
+<rect x="860" y="482" width="308" height="142" rx="15" fill="#fff" stroke="#c6d6e2" stroke-width="1.6"/>
+<text x="1014.0" y="532.0" font-size="23" fill="#006b63" font-weight="700" text-anchor="middle" data-limit="288">持久状态</text>
+<text x="1014.0" y="564.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="290">查询 · 布局 · 修订</text>
+<text x="1014.0" y="592.0" font-size="19" fill="#425d72" font-weight="400" text-anchor="middle" data-limit="290">按工作区保存至 SQLite</text>
+<rect x="32" y="654" width="1136" height="84" rx="14" fill="#122c43" stroke="none" stroke-width="1.6"/>
+<text x="600" y="688" font-size="23" fill="#84f0db" font-weight="700" text-anchor="middle" data-limit="1130">信任与控制</text>
+<text x="600" y="718" font-size="20" fill="#eff9ff" font-weight="400" text-anchor="middle" data-limit="1130">来源授权　 /　 版本复核　 /　 人工审批　 /　 事件记录</text>
+<text x="34" y="778" font-size="17" fill="#425d72" font-weight="400" text-anchor="start" data-limit="1130">¹ 听写需本机支持。箭头表示逻辑交互，模块不一定是独立的操作系统进程。</text>
+</svg>

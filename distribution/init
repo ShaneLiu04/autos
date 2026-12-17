@@ -1,0 +1,63 @@
+#!/bin/sh
+set -eu
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+trap 'echo "AUTOS FAIL"; sync; poweroff -f' EXIT
+mount -t devtmpfs devtmpfs /dev
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+exec </dev/ttyS0 >/dev/ttyS0 2>&1
+release=$(cat /etc/autos-release)
+echo "AUTOS BOOT release=$release kernel=$(uname -r) arch=$(uname -m)"
+mode=$(cat /sys/class/dmi/id/product_serial 2>/dev/null || true)
+ip link set lo up
+mount -t tmpfs -o size=8m,mode=1777 tmpfs /tmp
+mkdir -p /state
+for module in virtio_blk crc16 mbcache jbd2 crc32c_generic ext4; do
+    insmod "/$module.ko"
+done
+if [ -b /dev/vda ]; then
+    # A dedicated virtual disk must be explicitly enrolled by the launcher.
+    [ "$(cat /sys/block/vda/serial)" = AUTOS-DATA ]
+    if [ "$(head -c 12 /dev/vda)" = AUTOS-EMPTY! ]; then
+        mke2fs -q -t ext4 -L AUTOS-DATA -F /dev/vda
+        echo "AUTOS FORMAT ext4"
+    fi
+    mount -t ext4 -o nodev,nosuid,noexec /dev/vda /state
+    echo "AUTOS MOUNT ext4"
+else
+    mount -t tmpfs -o size=24m,nodev,nosuid,noexec tmpfs /state
+    echo "AUTOS VOLATILE"
+fi
+export HOME=/state/home AGENTICOS_DATA=/state/db AGENTICOS_WORKSPACE=/state/workspace
+mkdir -p "$HOME" "$AGENTICOS_DATA" "$AGENTICOS_WORKSPACE"
+chown 65534:65534 "$HOME" "$AGENTICOS_DATA" "$AGENTICOS_WORKSPACE"
+cd /opt/autos
+su -p -s /bin/sh nobody -c 'exec node server/index.js --canvas' &
+pid=$!
+case "$mode" in
+    autos-seed|autos-recall|autos-check) ;;
+    *) mode=interactive ;;
+esac
+su -p -s /bin/sh nobody -c "exec node /probe.mjs $mode"
+if [ "$mode" = autos-seed ]; then
+    su -p -s /bin/sh nobody -c 'exec node /contracts.mjs'
+fi
+if [ -x /usr/bin/autos ]; then
+    echo "AUTOS CLI available: autos QUERY"
+    if [ "$mode" = autos-recall ]; then
+        su -p -s /bin/sh nobody -c 'autos Orchid' >/tmp/query
+        grep -q Orchid /tmp/query
+        echo "AUTOS CLI query OK"
+    fi
+fi
+if [ "$mode" = interactive ]; then
+    echo "AutOS serial shell: node /probe.mjs autos-seed (save), node /probe.mjs autos-recall (open), exit (power off)"
+    su -p -s /bin/sh nobody
+fi
+kill "$pid"
+wait "$pid" || :
+sync
+if [ -b /dev/vda ]; then umount /state; fi
+echo "AUTOS PASS release=$release mode=$mode"
+trap - EXIT
+poweroff -f

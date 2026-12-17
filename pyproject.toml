@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autos"
+version = "0.1.0"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+description = "AutOS: AI-native Agentic OS kernel - Surface schema, addressable sections, runtime event stream, and value ledger"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.10"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "S", "RUF"]
+ignore = ["S101"]  # assert in tests is the point
+
+[tool.ruff.lint.per-file-ignores]
+# tests: asserts are the point; CJK fullwidth punctuation in fixtures is intentional
+"tests/**" = ["S", "RUF001", "RUF002", "RUF003"]
+# user-facing CJK output keeps fullwidth punctuation on purpose
+"src/autos/report.py" = ["RUF001"]
+"src/autos/profile/style.py" = ["RUF001"]
+"src/autos/fusion/context.py" = ["RUF001"]
+"scripts/**" = ["RUF001"]
+
+[tool.mypy]
+python_version = "3.11"
+mypy_path = "src"
+packages = ["autos"]
+disallow_untyped_defs = true
+warn_return_any = true
+no_implicit_optional = true

@@ -1,0 +1,37 @@
+main {padding:22px 0}
+.compose,.heading,.actions,.steps {display:flex;align-items:center;gap:16px}
+.compose {padding:19px 26px;background:linear-gradient(110deg,#deebff,#e7f4f2);border-radius:20px;justify-content:space-between}
+h1 {font-size:25px;margin-bottom:0}
+label {font:600 13px "Segoe UI","Microsoft YaHei";letter-spacing:.5px}
+.source {min-width:0;overflow-wrap:anywhere}
+form {margin:0;padding:7px 9px 7px 14px;box-shadow:none;border-radius:12px}
+input {width:98px;font-weight:600;background:white}
+p {display:block;margin:5px 0;color:#526980;font-size:14px}
+#message {margin:6px 0;font-size:14px}
+.columns {display:grid;grid-template-columns:280px minmax(0,1fr);gap:22px}
+aside,#detail {background:white;border-radius:17px;border:1px solid #dae3ee;padding:20px}
+#jobs {margin-top:14px;max-height:335px;overflow:auto}
+#jobs button {text-align:left;display:block;width:100%;margin-bottom:9px;padding:12px;overflow:hidden;text-overflow:ellipsis}
+#jobs span {display:block;margin-top:6px;font-size:13px}
+.heading {justify-content:space-between}
+h2 {border:0;height:auto;cursor:auto;font-size:23px}
+h2:before {display:none}
+#identity {font:13px Consolas,monospace;color:#56708b;margin:8px 0;overflow-wrap:anywhere}
+.steps {margin:18px 0;gap:5px}
+.steps span {flex:1;text-align:center;padding:8px 0;background:#eef2f7;color:#657990;border-radius:5px;font-size:14px}
+.steps .done {background:#def4ed;color:#116855}
+.steps .now {background:#205ec9;color:white}
+.actions {margin-top:17px}
+#approve,#download,#submit,#confirm {background:#1b61d6;color:white;border-color:#1b61d6}
+#approval {width:min(540px,94vw);overflow-wrap:anywhere}
+#reference {white-space:pre-line;font:13px/1.6 Consolas,monospace;margin:8px 0 16px}
+#items {display:grid;grid-template-columns:1fr auto;gap:8px;max-height:27vh;overflow:auto;background:#f3f7fc;padding:14px;border-radius:10px;margin:10px 0}
+#items dd {margin:0;text-align:right;font-variant-numeric:tabular-nums}
+#summary {font-weight:600;color:#1857ab;margin-bottom:12px}
+#approval .actions {justify-content:flex-end;flex-wrap:wrap}
+#reject {color:#b63e2c}
+ol {display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding-left:24px}
+li::marker {color:#3472cc}
+pre {font:15px/1.6 "Microsoft YaHei";margin:8px 0;background:#f3f7fc;border-radius:10px;padding:12px 18px}
+#output {max-height:196px;overflow:auto}
+@media(max-width:970px){.compose {flex-wrap:wrap}.columns {grid-template-columns:1fr}#jobs {max-height:130px}}

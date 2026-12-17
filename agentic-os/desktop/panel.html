@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
+<title>AutOS · 智行 OS</title>
+<link rel="stylesheet" href="panel.css">
+<script src="panel.js" defer></script>
+<header>
+  <i></i><strong>AutOS</strong><b>智行 OS</b><kbd id="key"></kbd>
+  <button id="tasks">后台任务　Ctrl T</button>
+  <button id="back">Esc　返回应用</button><button id="quit">退出</button>
+</header>
+<main>
+  <form>
+    <input aria-label="输入意图" maxlength="128" placeholder="输入意图，例如：分析星舟项目过去半年的进展" autocomplete="off">
+    <button>执行 ↵</button>
+  </form>
+  <nav>
+    <button id="pick">＋ 选择文件　Ctrl O</button>
+    <span id="name">尚未授权</span><button id="forget" hidden>撤销授权</button>
+    <button id="canvas" title="只传入意图，不传递面板临时文件">意图画布　Ctrl ↵</button>
+    <small>本地执行 · 只读</small>
+  </nav>
+  <section>
+    <aside>
+      <button data-command="打开文件"><em>L1</em> 打开文件 <kbd>Alt 1</kbd></button>
+      <button data-command="查找 龙井"><em>L2</em> 查找龙井 <kbd>Alt 2</kbd></button>
+      <button data-command="分析预算，上限 3000 元"><em>L3</em> 分析预算 <kbd>Alt 3</kbd></button>
+      <p>示例指令可在输入框中修改关键词和预算上限。</p>
+    </aside>
+    <article aria-live="polite">
+      <label></label>
+      <h1></h1>
+      <div id="detail"></div>
+      <pre tabindex="0"></pre>
+    </article>
+  </section>
+</main>
+</html>
