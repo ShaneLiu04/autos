@@ -3,6 +3,11 @@ const cells = line => line.trim().replace(/^\||\|$/g,'').split('|').map(s=>s.tri
 const singleHeader = '指标|前值|现值|优化方向';
 const pairHeader = '指标|数值|单位|优化方向';
 const decimal = /^-?\d{1,24}(?:\.\d{1,12})?$/;
+const tabCells=line=>line.split('\t').map(s=>s.trim());
+function format(line,header) {
+  if (line.includes('\t') && tabCells(line).length===4 && tabCells(line).join('|')===header) return 'tsv';
+  return cells(line).join('|')===header?'markdown':null;
+}
 
 // Fixed-point comparison avoids rounding distinct report values to the same float.
 function units(text) {
@@ -18,16 +23,21 @@ function classify(before,after,direction) {
 function readRows(text,role='') {
   const header=role?pairHeader:singleHeader;
   const lines=text.split(/\r?\n/);
-  const headers=lines.flatMap((line,i)=>cells(line).join('|')===header?[i]:[]);
+  const headers=lines.flatMap((line,i)=>format(line,header)?[i]:[]);
+  if (headers.length!==1) throw new Error(`${role}需要一张指标表：${header}`);
   const start=headers[0];
+  const tsv=format(lines[start],header)==='tsv';
   const separator=cells(lines[start+1]||'');
-  if (headers.length!==1 || separator.length!==4 || !separator.every(s=>/^:?-{3,}:?$/.test(s)))
+  if (!tsv && (separator.length!==4 || !separator.every(s=>/^:?-{3,}:?$/.test(s))))
     throw new Error(`${role}需要一张指标表：${header}`);
+  // A pasted range must form one complete rectangle, never silently truncate at a bad row.
+  if (tsv && lines.slice(0,start).some(line=>line.trim())) throw new Error(`${role}请从指标表头开始复制`);
+  while (lines.at(-1)==='') lines.pop();
   const rows=[];
   const names=new Set();
-  for (let i=start+2;i<lines.length && lines[i].includes('|');i++) {
+  for (let i=start+(tsv?1:2);i<lines.length && (tsv || lines[i].includes('|'));i++) {
     const raw=lines[i];
-    const fields=cells(raw);
+    const fields=tsv?tabCells(raw):cells(raw);
     const [name,before,after,direction]=fields;
     if (fields.length!==4 || !name || names.has(name) || !decimal.test(before) || (role?!after:!decimal.test(after))
       || !['越高越好','越低越好'].includes(direction))
@@ -86,7 +96,7 @@ const comparison={
   }
 };
 
-const hasTable=(source,header)=>source.text.split(/\r?\n/).some(line=>cells(line).join('|')===header);
+const hasTable=(source,header)=>source.text.split(/\r?\n/).some(line=>format(line,header));
 export const metricComparison={...comparison,id:'metrics.compare',scope:'single',
   supports:s=>hasTable(s,singleHeader),read:s=>readRows(s.text)};
 export const versionComparison={...comparison,id:'metrics.versions',scope:'pair',

@@ -91,7 +91,7 @@ function attachDictation(api,field) {
   mic.onpointercancel=()=>cancel();
   mic.onlostpointercapture=e=>{if (active?.key===e.pointerId && !active.released) cancel();};
   document.addEventListener('keydown',e=>{
-    if (e.code!=='F8' || !e.isTrusted || e.isComposing) return;
+    if (e.code!=='F8' || !e.isTrusted || e.isComposing || document.querySelector('dialog[open]')) return;
     e.preventDefault();
     if (!e.repeat) begin('F8');
   });

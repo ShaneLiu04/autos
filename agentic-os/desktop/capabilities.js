@@ -21,7 +21,9 @@ export class CapabilityRegistry {
   }
   commands(snapshot) {
     return this.#providers.filter(p=>p.scope===snapshot?.scope && (!p.supports || p.supports(snapshot)))
-      .map(({id,key,level,label,command})=>({id,key,level,label,command}));
+      .map(({id,key,level,label,command,selection})=>({
+        id,key,level,label,command,...(snapshot.selection?selection:null)
+      }));
   }
   resolve(scope,text,previous) {
     let selected;
@@ -42,12 +44,14 @@ export class CapabilityRegistry {
 
 const file={
   id:'file.open',level:'L1',key:1,label:'打开文件',command:'打开文件',route:'打开文件',
-  match:text=>/^(?:(?:打开|查看)(?:当前)?文件|(?:open|show) (?:this |(?:the )?(?:current )?)file)$/i.test(text),
+  selection:{label:'查看选区',command:'查看选区'},
+  match:text=>/^(?:(?:打开|查看)(?:当前)?(?:文件|选区)|(?:open|show) (?:this |(?:the )?(?:current )?)(?:file|selection))$/i.test(text),
   execute:({name,text})=>({result:{summary:name,lines:text.split(/\r?\n/),method:'只读快照 · 不修改原文件'}})
 };
 
 const find={
   id:'file.find',level:'L2',key:2,label:'查找龙井',command:'查找 龙井',route:'搜索',
+  selection:{label:'查找关键词',command:'查找 ',prompt:true},
   match(text,continuation) {
     const query=continuation?text.replace(/^(?:改查|search instead for\s+)/i,'查找 '):text;
     return /^(?:查找|搜索|检索|find\s+|search\s+)\s*(\S.*)$/i.exec(query)?.[1];

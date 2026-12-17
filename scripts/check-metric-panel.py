@@ -14,8 +14,9 @@ for await (const line of createInterface({input:process.stdin})) {
   try {
     const value=op==='choose'?ctx.select('docs/metrics-example.md'):
       op==='pair'?ctx.selectPair('docs/metrics-baseline.md','docs/metrics-current.md'):
+      op==='text'?ctx.selectText(text):
       op==='run'?await ctx.run(text):ctx.clear();
-    console.log(JSON.stringify({value:['choose','pair'].includes(op)?{name:value,commands:ctx.commands()}:value}));
+    console.log(JSON.stringify({value:['choose','pair','text'].includes(op)?{name:value,commands:ctx.commands()}:value}));
   } catch(e) { console.log(JSON.stringify({error:e.message})); }
 }
 """
@@ -35,6 +36,9 @@ with sync_playwright() as driver, subprocess.Popen(
     page.expose_function('invoke', invoke)
     page.add_init_script("""window.autos={
       choose:()=>invoke('choose'),choosePair:()=>invoke('pair'),run:text=>invoke('run',text),
+      useSelection:parts=>invoke('text',parts),
+      readWindowSelection:()=>new Promise(resolve=>window.deliverSelection=resolve),
+      cancelWindowSelection:()=>{window.cancelledImport=true;},
       clear:()=>invoke('clear'),onShow(){},onClear(){}
     }""")
     page.goto((root / 'agentic-os/desktop/panel.html').as_uri())
@@ -86,5 +90,50 @@ with sync_playwright() as driver, subprocess.Popen(
     expect(rows).to_have_count(0)
     expect(page.locator('aside button')).to_have_count(0)
     assert 'metrics-current' not in page.locator('body').inner_html()
+    page.keyboard.press('Control+Shift+V')
+    expect(page.locator('#preview')).to_be_visible()
+    page.click('#import-window')
+    expect(page.locator('#accept')).to_be_disabled()
+    page.fill('#source-a','手动输入')
+    assert page.evaluate('window.cancelledImport')
+    page.evaluate("window.deliverSelection({value:'迟到的内容'})")
+    expect(page.locator('#source-a')).to_have_value('手动输入')
+    page.click('#import-window')
+    page.evaluate("window.deliverSelection({value:'只进入预览'})")
+    expect(page.locator('#source-b')).to_have_value('只进入预览')
+    expect(page.locator('aside button')).to_have_count(0)
+    page.click('#discard')
+    page.click('#selection')
+    page.click('#import-window')
+    page.click('#discard')
+    page.click('#selection')
+    page.evaluate("window.deliverSelection({value:'已取消的内容'})")
+    expect(page.locator('#source-a')).to_have_value('')
+    page.click('#import-window')
+    page.evaluate("window.deliverSelection({error:'无法访问'})")
+    expect(page.locator('#selection-info')).to_contain_text('手动粘贴')
+    page.fill('#source-a','中'*44000)
+    expect(page.locator('#accept')).to_be_disabled()
+    page.keyboard.press('Escape')
+    expect(page.locator('#preview')).to_be_hidden()
+    expect(page.locator('#source-a')).to_have_value('')
+    page.click('#selection')
+    page.fill('#source-a','会议\n对比指标')
+    page.click('#accept')
+    page.click('[data-id="file.find"]')
+    expect(page.locator('input')).to_have_value('查找 ')
+    page.keyboard.insert_text('会议')
+    page.keyboard.press('Enter')
+    expect(page.locator('pre')).to_have_text('1 · 会议')
+    page.click('#selection')
+    for name,value in [('a',180),('b',225)]:
+        page.fill('#source-'+name,f'指标\t数值\t单位\t优化方向\n首屏\t{value}\tms\t越低越好')
+    page.click('#accept')
+    expect(rows).to_have_count(1)
+    expect(rows.first).to_contain_text('退化')
+    rows.first.locator('summary').click()
+    expect(rows.first).to_contain_text('选区 B · 第 2 行')
+    page.click('#forget')
+    expect(rows).to_have_count(0)
     browser.close()
-    print('Metric panel: single + pair, 7 -> 2 -> both sources -> 3 -> 7 -> revoked')
+    print('Panel PASS: file, pair, selection preview, cancel, literal search, spreadsheet evidence and revoke')

@@ -24,6 +24,7 @@ const diagnostic = event => {
 
 function clear() {
   generation++;
+  focus.cancelSelection();
   voice.cancel();
   context.clear();
 }
@@ -157,6 +158,7 @@ function createWindow() {
       voice.permit(details.mediaTypes));
   });
   mainWindow.on('blur',()=>{
+    focus.cancelSelection();
     voice.cancel();
     if (!contents.isDestroyed()) contents.send('voice-reset');
   });
@@ -165,6 +167,19 @@ function createWindow() {
   mainWindow.removeMenu();
   handle('choose-file', () => choose());
   handle('choose-pair', () => choose(true));
+  handle('read-window-selection',async()=>{
+    if (!mainWindow.isFocused()) throw new Error('请先返回面板');
+    const text=await focus.selection();
+    if (!mainWindow.isFocused()) throw new Error('导入已取消');
+    return text;
+  });
+  handle('cancel-window-selection',()=>focus.cancelSelection());
+  handle('use-selection',parts=>{
+    clear();
+    if (!mainWindow.isFocused()) throw new Error('请返回面板重新确认选区');
+    const name=context.selectText(parts);
+    return {name,commands:context.commands()};
+  });
   handle('voice-begin',()=>{
     if (!mainWindow.isFocused() || !voiceReady()) throw new Error('请先配置本地语音模型和 Python 环境');
     return voice.begin();

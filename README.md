@@ -51,6 +51,10 @@ The [shared system profile](docs/system.md) puts the canvas, editor, local media
 
 **Speak, review, then run.** After [local speech setup](docs/roadmap.md#local-dictation), set `AUTOS_ASR_LANGUAGE=en` before starting the desktop. Select a file with `Ctrl+O`, hold `F8` while saying “Open the current file,” then release. Review or edit the transcript and press Enter. Audio stays local. This is push-to-talk, not continuous listening.
 
+**Bring selected text into AutOS.** Select text in a supported Windows edit control and summon the panel with `Ctrl+Alt+J`. Press `Ctrl+Shift+V` and click `从上一窗口导入选中文字` within 30 seconds. The button requests one selection for preview. Review it before granting access. If the control is unsupported, paste plain text instead.
+
+**Compare two apps without saving files.** Use [temporary selection](docs/roadmap.md#temporary-selections) A for local search, or fill B as well before confirming to compare two passages or spreadsheet ranges. Opening the preview revokes the previous source. AutOS does not monitor the clipboard or index the selected text.
+
 **Spot a regression without uploading either report.** In the Windows panel press `Ctrl+Shift+O`, select the [baseline](docs/metrics-baseline.md) first and the [current report](docs/metrics-current.md) second. Choose `只看退化项` or type `regressions only` within 15 seconds. Latency rose and throughput fell. Expand either result to see both original lines. `unmatched only` isolates the changed unit, added metric and missing metric.
 
 **See what changed in the decision.** Press `Alt+5` and expand `发布决定`. The team went from expanding the pilot to pausing it for review. Choose `全部章节` to see that the test environment stayed the same, even though the section moved. Press `Alt+4` to return to the figures. Both views use the same two local snapshots. Press `Esc` when finished to clear them.

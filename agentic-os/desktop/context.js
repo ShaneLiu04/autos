@@ -67,12 +67,31 @@ export class DesktopContext {
     return this.#snapshot.name;
   }
 
+  selectText(parts) {
+    this.clear();
+    if (!Array.isArray(parts) || ![1,2].includes(parts.length))
+      throw new Error('请提供一段或两段选区文本');
+    for (const text of parts) {
+      if (typeof text!=='string' || text.length>limit || !text.isWellFormed() ||
+          !text.trim() || text.includes('\0') || Buffer.byteLength(text)>limit)
+        throw new Error('每段选区须为非空纯文本，最大 128 KiB');
+    }
+    const [a,b]=parts.map(text=>text.replace(/\r\n?/g,'\n'));
+    if (b!==undefined) return this.#pair({name:'选区 A',text:a},{name:'选区 B',text:b});
+    this.#snapshot=Object.freeze({scope:'single',name:'临时选区',text:a,selection:true});
+    return this.#snapshot.name;
+  }
+
   selectPair(before,after) {
     this.clear();
     if (!before || !after) return null;
     const baseline=readSnapshot(before);
     const current=readSnapshot(after);
     if (baseline.identity===current.identity) throw new Error('请分别选择两个不同的文件');
+    return this.#pair(baseline,current);
+  }
+
+  #pair(baseline,current) {
     const name=`基线 ${baseline.name} → 当前 ${current.name}`;
     this.#snapshot=Object.freeze({scope:'pair',name,baseline:content(baseline),current:content(current)});
     return name;

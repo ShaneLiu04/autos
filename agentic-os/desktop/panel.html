@@ -21,6 +21,7 @@
   <nav>
     <button id="pick">＋ 选择文件　Ctrl O</button>
     <button id="pair" title="先选基线，再选当前报告 · Ctrl Shift O">对比两份报告</button>
+    <button id="selection" title="打开临时选区预览 · Ctrl Shift V">临时选区</button>
     <span id="name">尚未授权</span><button id="forget" hidden>撤销授权</button>
     <button id="canvas" title="只传入意图，不传递面板临时文件">意图画布　Ctrl ↵</button>
     <small>本地执行 · 只读</small>
@@ -36,4 +37,24 @@
     </article>
   </section>
 </main>
+<dialog id="preview" aria-labelledby="preview-title">
+  <button id="import-window" hidden title="仅尝试读取唤起前控件的一段选中文字，30 秒内可用一次">从上一窗口导入选中文字</button>
+  <h2 id="preview-title">临时选区</h2>
+  <p>粘贴或输入纯文本。只在本次面板中使用，不加入索引。每段最多 128 KiB。</p>
+  <div class="sources">
+    <div>
+      <label for="source-a">选区 A · 基线</label>
+      <textarea id="source-a" autofocus spellcheck="false" autocomplete="off" placeholder="在这里按 Ctrl V 粘贴"></textarea>
+    </div>
+    <div>
+      <label for="source-b">选区 B · 可选</label>
+      <textarea id="source-b" spellcheck="false" autocomplete="off" placeholder="粘贴另一版，用于对比"></textarea>
+    </div>
+  </div>
+  <footer>
+    <span role="status" id="selection-info"></span>
+    <button id="discard">取消</button>
+    <button id="accept" disabled>仅本次使用</button>
+  </footer>
+</dialog>
 </html>

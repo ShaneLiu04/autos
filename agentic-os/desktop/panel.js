@@ -19,7 +19,7 @@ function menu(items) {
     hint.textContent='选择文件后，这里会显示当前资料支持的操作。双报告支持正文对比，也可识别标准指标表。';
     aside.append(hint);
   }
-  for (const {key,id,level,label,command} of items) {
+  for (const {key,id,level,label,command,prompt} of items) {
     const button=document.createElement('button');
     button.dataset.command=command;
     button.dataset.id=id;
@@ -28,7 +28,13 @@ function menu(items) {
     const shortcut=document.createElement('kbd');
     shortcut.textContent=`Alt ${key}`;
     button.append(tier,label,shortcut);
-    button.onclick=()=>submit(command);
+    button.onclick=()=>{
+      if (!prompt) return submit(command);
+      cancelVoice();
+      field.value=command;
+      field.focus();
+      field.setSelectionRange(command.length,command.length);
+    };
     commands.set(key,button);
     aside.append(button);
   }
@@ -89,7 +95,26 @@ function showComparison({rows,actions,empty,type},capability) {
   }
 }
 
+const preview=$('#preview');
+const sources=[$('#source-a'),$('#source-b')];
+const fromWindow=$('#import-window');
+fromWindow.hidden=!api.readWindowSelection;
+let importing=null;
+function stopImport() {
+  if (!importing) return;
+  importing=null;
+  api.cancelWindowSelection();
+}
+function dismissPreview() {
+  stopImport();
+  if (preview.open) preview.close();
+  for (const source of sources) source.value='';
+  $('#selection-info').textContent='';
+  $('#accept').disabled=true;
+}
+
 function reset(title = '先选择一份资料') {
+  dismissPreview();
   cancelVoice();
   epoch++;
   field.value = '';
@@ -97,7 +122,7 @@ function reset(title = '先选择一份资料') {
   $('#name').title='';
   menu([]);
   $('#forget').hidden = true;
-  display('AUTOS  /  INTENT',title,'跨资料分析使用意图画布；单文件操作需选择文件。',[
+  display('AUTOS  /  INTENT',title,'Ctrl Shift V 打开临时选区，手动粘贴一段或两段文本。',[
     '支持 Markdown、TXT · UTF-8 · 最大 128 KiB',
     '本次授权随 Esc 返回或撤销而结束。',
     '对比两份报告：按 Ctrl Shift O，先选基线，再选当前。'
@@ -110,6 +135,9 @@ async function pick(pair) {
   const {value, error} = await (pair?api.choosePair():api.choose());
   if (token !== epoch) return;
   if (!value) return reset(error || '已取消 · 未读取文件');
+  presentGrant(value,pair);
+}
+function presentGrant(value,pair) {
   $('#name').textContent = value.name;
   $('#name').title=value.name;
   menu(value.commands);
@@ -124,6 +152,71 @@ async function pick(pair) {
 }
 $('#pick').onclick=()=>pick(false);
 $('#pair').onclick=()=>pick(true);
+
+function previewSize() {
+  const bytes=sources.map(source=>new TextEncoder().encode(source.value).length);
+  const invalid=sources.some((source,i)=>bytes[i]>131072 || source.value.includes('\0') ||
+    ((i===0 || bytes[i]>0) && !source.value.trim()));
+  $('#selection-info').textContent=bytes.some(n=>n>131072)?'单段超过 128 KiB，请缩短文本':
+    `A · ${bytes[0]} 字节　 B · ${bytes[1]} 字节`;
+  $('#accept').disabled=invalid || !!importing;
+  fromWindow.disabled=!!importing || sources.every(source=>source.value);
+  $('#accept').textContent=bytes[1]?'仅本次对比':'仅本次使用';
+}
+sources.forEach(source=>source.oninput=()=>{
+  stopImport();
+  previewSize();
+});
+fromWindow.onclick=async()=>{
+  const target=sources.find(source=>!source.value);
+  if (!preview.open || importing || !target) return;
+  const request=importing={};
+  previewSize();
+  $('#selection-info').textContent='正在读取上一窗口的选区…';
+  try {
+    const {value,error}=await api.readWindowSelection();
+    if (importing!==request) return;
+    if (error || !value) throw new Error();
+    importing=null;
+    target.value=value;
+    previewSize();
+    target.focus();
+    $('#selection-info').textContent=`已导入选区 ${target===sources[0]?'A':'B'} · 核对后再确认`;
+  } catch {
+    if (importing!==request) return;
+    importing=null;
+    previewSize();
+    $('#selection-info').textContent='选区不可用，请手动粘贴或重新唤起面板';
+  }
+};
+window.addEventListener('blur',()=>{
+  if (importing) {
+    stopImport();
+    previewSize();
+    $('#selection-info').textContent='导入已取消，已有内容已保留';
+  }
+});
+$('#selection').onclick=()=>{
+  reset();
+  api.clear();
+  previewSize();
+  preview.showModal();
+};
+preview.oncancel=event=>{
+  event.preventDefault();
+  dismissPreview();
+};
+$('#discard').onclick=dismissPreview;
+$('#accept').onclick=async()=>{
+  if (!preview.open || $('#accept').disabled) return;
+  const parts=sources.map(source=>source.value).filter(Boolean);
+  const token=++epoch;
+  dismissPreview();
+  const {value,error}=await api.useSelection(parts);
+  if (token!==epoch) return;
+  if (!value) return reset(error || '未授权选区');
+  presentGrant(value,parts.length===2);
+};
 
 $('#forget').onclick = async () => {
   reset('已撤销授权');
@@ -160,10 +253,11 @@ $('form').onsubmit = async event => {
     showComparison(value.surface,value.capability);
 };
 document.addEventListener('keydown', e => {
-  if (e.isComposing || e.repeat) return;
+  if (preview.open || e.isComposing || e.repeat) return;
   if (e.key === 'Escape') { cancelVoice(); api.hide(); }
   else if (e.ctrlKey && e.key === 'Enter') $('#canvas').click();
   else if (e.ctrlKey && e.code === 'KeyO') $(e.shiftKey?'#pair':'#pick').click();
+  else if (e.ctrlKey && e.shiftKey && e.code==='KeyV') $('#selection').click();
   else if (e.ctrlKey && e.code === 'KeyT') $('#tasks').click();
   else if (e.altKey && /^Digit[1-9]$/.test(e.code)) commands.get(Number(e.code.at(-1)))?.click();
   else if (e.ctrlKey && e.code === 'KeyD') $('#forget').click();
