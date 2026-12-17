@@ -2,7 +2,7 @@
 <h1 align="center">AutOS · AI-Native Agentic OS</h1>
 <p align="center">
   <strong>Pick up the work, not the window.</strong><br>
-  A local-first, open-source operating environment for persistent tasks, verifiable sources and editable work.
+  An open-source, local-first Agentic OS that understands your work, not just your commands.
 </p>
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-00796b" alt="Apache-2.0"></a>
@@ -18,11 +18,19 @@
 
 ![Three AutOS workspaces captured from the running product: a live project chart, a video timeline and a draft under review](docs/assets/hero.png)
 
-**What changes when the operating system owns the task?** A desktop agent can help you use an application. AutOS goes one level deeper: the workspace keeps your intent, the sources you authorized, the job waiting for approval and the revision you can undo. Agents are replaceable executors, not the place where your work lives.
+**AutOS makes the task, not the application, the unit of work.** A desktop agent can click through windows. AutOS gives the work a life beyond those windows: a question you can reopen, evidence you can verify, a background job that can wait for your decision, and edits you can undo.
 
 For example, ask for a project review. The same evidence becomes a chart, a timeline or an editable presentation. A saved question follows the next spreadsheet update, but a citation stays bound to the exact version you reviewed.
 
 AutOS explores **Skydive-style interaction at the OS layer**. Its main runtime works above an existing operating system. It also includes an experimental Linux session and bootable VM builds. This is an independent project, not an OpenAI product.
+
+## Where AutOS is going
+
+Today, a shared workspace connects authorized sources, saved queries and editable views. Some workflows still require separate views or an optional Java engine. [A01–A10 validation notes](docs/acceptance.zh-CN.md) document the tested boundaries.
+
+**Next: one request across the desktop.** Select a source, ask for a comparison, then say “only show regressions.” The goal is to change the view without losing the evidence or silently widening access. This is a design target, not a shipped voice workflow.
+
+The [A11–A22 roadmap](docs/roadmap.md) treats intent as a process, knowledge as a file system, the interface as a runtime, memory as system state, and intelligence as a schedulable resource.
 
 ## Quick start
 
@@ -40,6 +48,14 @@ The [shared system profile](docs/system.md) puts the canvas, editor, local media
 ![A project review, from a natural-language request to the spreadsheet row and a related decision](docs/demos/04-sources.gif)
 
 **Try the desktop shortcut.** In another terminal, run `npm --prefix agentic-os run desktop -- --system`. Press `Ctrl+Alt+J`, type `Open Studio` and hit Enter. The Windows panel uses `Ctrl+Alt+K` if the default is occupied. Home, Controls and Studio support English and Chinese; the other interfaces primarily use Chinese.
+
+**Speak, review, then run.** After [local speech setup](docs/roadmap.md#local-dictation), set `AUTOS_ASR_LANGUAGE=en` before starting the desktop. Select a file with `Ctrl+O`, hold `F8` while saying “Open the current file,” then release. Review or edit the transcript and press Enter. Audio stays local. This is push-to-talk, not continuous listening.
+
+**Spot a regression without uploading either report.** In the Windows panel press `Ctrl+Shift+O`, select the [baseline](docs/metrics-baseline.md) first and the [current report](docs/metrics-current.md) second. Choose `只看退化项` or type `regressions only` within 15 seconds. Latency rose and throughput fell. Expand either result to see both original lines. `unmatched only` isolates the changed unit, added metric and missing metric.
+
+**See what changed in the decision.** Press `Alt+5` and expand `发布决定`. The team went from expanding the pilot to pausing it for review. Choose `全部章节` to see that the test environment stayed the same, even though the section moved. Press `Alt+4` to return to the figures. Both views use the same two local snapshots. Press `Esc` when finished to clear them.
+
+The desktop offers actions based on the current grant and file structure. Metric comparison requires explicit tables with matching names, units and directions. Text comparison matches unique headings; it does not infer why the decision changed. For a [single before/after table](docs/metrics-example.md), use `Ctrl+O` and `Alt+4`. [Format and validation](docs/roadmap.md#metric-reports).
 
 <details>
 <summary><strong>Choose a setup:</strong> minimal demo, local models, your files or the optional Java engine</summary>

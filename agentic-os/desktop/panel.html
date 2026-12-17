@@ -4,6 +4,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
 <title>AutOS · 智行 OS</title>
 <link rel="stylesheet" href="panel.css">
+<script src="dictation.js" defer></script>
 <script src="panel.js" defer></script>
 <header>
   <i></i><strong>AutOS</strong><b>智行 OS</b><kbd id="key"></kbd>
@@ -13,25 +14,24 @@
 <main>
   <form>
     <input aria-label="输入意图" maxlength="128" placeholder="输入意图，例如：分析星舟项目过去半年的进展" autocomplete="off">
+    <button type="button" id="mic" title="按住说话（F8）· 松开后仅转写，最长 15 秒">按住说话 F8</button>
     <button>执行 ↵</button>
   </form>
+  <div id="voice-status" role="status" hidden></div>
   <nav>
     <button id="pick">＋ 选择文件　Ctrl O</button>
+    <button id="pair" title="先选基线，再选当前报告 · Ctrl Shift O">对比两份报告</button>
     <span id="name">尚未授权</span><button id="forget" hidden>撤销授权</button>
     <button id="canvas" title="只传入意图，不传递面板临时文件">意图画布　Ctrl ↵</button>
     <small>本地执行 · 只读</small>
   </nav>
   <section>
-    <aside>
-      <button data-command="打开文件"><em>L1</em> 打开文件 <kbd>Alt 1</kbd></button>
-      <button data-command="查找 龙井"><em>L2</em> 查找龙井 <kbd>Alt 2</kbd></button>
-      <button data-command="分析预算，上限 3000 元"><em>L3</em> 分析预算 <kbd>Alt 3</kbd></button>
-      <p>示例指令可在输入框中修改关键词和预算上限。</p>
-    </aside>
+    <aside aria-label="当前资料可用的操作"></aside>
     <article aria-live="polite">
       <label></label>
       <h1></h1>
       <div id="detail"></div>
+      <div id="metrics" hidden></div>
       <pre tabindex="0"></pre>
     </article>
   </section>

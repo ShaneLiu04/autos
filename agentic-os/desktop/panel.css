@@ -14,14 +14,29 @@ form {background:white;border:1px solid #84ace4;padding:10px 12px 10px 19px;bord
 input {flex:1;font:20px "Microsoft YaHei";border:none;outline:none;color:#14395c}
 form button {background:#195fda;color:white;border-radius:10px;padding:10px 20px}
 form button:hover {background:#104ebd;color:white}
-nav {height:66px}
-#pick,#forget {font-size:14px;color:#1c57ab}
+#mic {background:#e5f3f0;color:#12645d;touch-action:none;user-select:none}
+#mic[aria-pressed=true] {background:#ac4214;color:white}
+#voice-status {position:absolute;right:28px;top:52px;background:#f3f7fc;color:#174477;font-size:13px;pointer-events:none}
+nav {height:66px;white-space:nowrap;gap:8px}
+#pick,#forget,#pair {font-size:14px;color:#1c57ab}
+#pair {background:#deebff;border-radius:8px;padding:8px 10px}
+button:disabled {opacity:.45;cursor:default}
 #name {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:315px}
 section {align-items:stretch;height:280px;gap:20px}
 aside {width:227px}
 aside button {text-align:left;width:100%;background:white;padding:15px 12px;border:1px solid #d8e2ef;border-radius:12px;margin-bottom:10px}
 aside kbd {float:right;font-size:12px}
 aside .active {background:#e3edff;border-color:#8ab6fb;color:#124caa}
+#metrics {overflow:auto;margin-top:8px;overflow-wrap:anywhere;color:#264663}
+#metrics details {border-top:1px solid #e5ebf3;padding:8px 0}
+#metrics summary {cursor:pointer}
+#metrics strong {color:#17685e;margin-right:10px;font-size:14px;letter-spacing:normal}
+#metrics .regression {color:#ac4214}
+#metrics .unmatched {color:#79551e}
+#metrics details div+div {margin-top:3px}
+#metrics summary {overflow-wrap:anywhere}
+#metrics details div {padding:7px 12px;font-size:14px;background:#f0f6ff;white-space:pre-wrap}
+#detail button {margin-left:8px;color:#124caa;background:#e3edff;border-radius:6px;font-size:13px}
 em,label {font:600 14px "Segoe UI";letter-spacing:1px;color:#2365cc;margin-right:7px}
 p {margin:7px 6px;line-height:1.75}
 article {flex:1;min-width:0;display:flex;flex-direction:column;background:white;border:1px solid #dae4f2;border-radius:16px;padding:19px 23px}

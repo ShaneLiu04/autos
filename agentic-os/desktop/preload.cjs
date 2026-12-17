@@ -2,6 +2,11 @@ const {contextBridge, ipcRenderer} = require('electron');
 
 contextBridge.exposeInMainWorld('autos', {
   choose: () => ipcRenderer.invoke('choose-file'),
+  choosePair: () => ipcRenderer.invoke('choose-pair'),
+  beginVoice: () => ipcRenderer.invoke('voice-begin'),
+  cancelVoice: () => ipcRenderer.invoke('voice-cancel'),
+  finishVoice: (id,bytes) => ipcRenderer.invoke('voice-finish',{id,bytes}),
+  onVoiceReset: fn => ipcRenderer.on('voice-reset',()=>fn()),
   clear: () => ipcRenderer.invoke('forget-file'),
   run: text => ipcRenderer.invoke('run-intent', text),
   hide: () => ipcRenderer.invoke('hide-panel'),

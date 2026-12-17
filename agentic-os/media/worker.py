@@ -13,8 +13,7 @@ os.environ.update(HF_HUB_OFFLINE="1", TOKENIZERS_PARALLELISM="false",
 import av
 import numpy as np
 from PIL import Image, ImageOps
-from opencc import OpenCC
-from speech import transcribe
+from speech import converter, transcribe
 
 ROOT = Path(__file__).resolve().parents[1] / "build" / "media"
 VISION = ROOT / "vision"
@@ -123,11 +122,6 @@ def frames(container, stream, duration):
             batch, stamps = [], []
     if batch:
         yield from zip(stamps, infer([],batch))
-
-
-@lru_cache(maxsize=1)
-def converter():
-    return OpenCC("t2s")
 
 
 def inspect_media(path, kind):

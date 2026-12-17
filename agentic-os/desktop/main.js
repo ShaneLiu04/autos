@@ -6,10 +6,12 @@ import {fileURLToPath, pathToFileURL} from 'node:url';
 import {DesktopContext, bindShortcut} from './context.js';
 import {focusTracker} from './focus.js';
 import {mediaIntent} from '../server/media.js';
+import {VoiceSession,voiceReady} from './voice.js';
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const page = path.join(directory,'panel.html');
 const context = new DesktopContext();
+const voice = new VoiceSession();
 const focus = focusTracker();
 let mainWindow;
 const serviceWindows = new Map();
@@ -22,6 +24,7 @@ const diagnostic = event => {
 
 function clear() {
   generation++;
+  voice.cancel();
   context.clear();
 }
 
@@ -59,28 +62,33 @@ function handle(channel, handler) {
       return {value:await handler(value)};
     } catch (err) {
       diagnostic(`error:${channel}:${err.code || err.name}`);
-      return {error:channel === 'choose-file' && err.code ? '读取失败，请选择可访问的 UTF-8 文本。' : err.message};
+      return {error:channel.startsWith('choose-') && err.code ? '读取失败，请选择可访问的 UTF-8 文本。' : err.message};
     }
   });
 }
 
-async function choose() {
+async function choose(pair=false) {
   clear();
   const current = generation;
   choosing = true;
   try {
-    const selection = await dialog.showOpenDialog(mainWindow, {
-      title:'AutOS · 选择本次只读文件',
-      properties:['openFile','dontAddToRecent'],
-      filters:[{name:'Markdown / UTF-8 文本',extensions:['md','txt']}],
-    });
-    if (current !== generation || selection.canceled) {
-      diagnostic('cancelled');
-      return null;
+    const files=[];
+    const steps=pair?['1/2 · 选择基线报告（旧版）','2/2 · 选择当前报告（新版）']:['选择本次只读文件'];
+    for (const step of steps) {
+      const selection = await dialog.showOpenDialog(mainWindow, {
+        title:`AutOS · ${step}`,
+        properties:['openFile','dontAddToRecent'],
+        filters:[{name:'Markdown / UTF-8 文本',extensions:['md','txt']}],
+      });
+      if (current !== generation || selection.canceled || selection.filePaths.length!==1) {
+        diagnostic('cancelled');
+        return null;
+      }
+      files.push(selection.filePaths[0]);
     }
-    const name = context.select(selection.filePaths[0]);
+    const name = pair?context.selectPair(...files):context.select(files[0]);
     diagnostic('authorized');
-    return name;
+    return {name,commands:context.commands()};
   } finally {
     choosing = false;
   }
@@ -143,11 +151,26 @@ function createWindow() {
   contents.setWindowOpenHandler(() => ({action:'deny'}));
   contents.on('will-navigate', e => e.preventDefault());
   contents.on('did-start-loading', clear);
-  contents.session.setPermissionRequestHandler((_wc,_permission,reply) => reply(false));
+  contents.session.setPermissionRequestHandler((wc,permission,reply,details) => {
+    reply(permission==='media' && wc===contents && !choosing && mainWindow?.isFocused() &&
+      contents.getURL()===pathToFileURL(page).href && details.isMainFrame &&
+      voice.permit(details.mediaTypes));
+  });
+  mainWindow.on('blur',()=>{
+    voice.cancel();
+    if (!contents.isDestroyed()) contents.send('voice-reset');
+  });
   contents.on('render-process-gone', () => app.quit());
   mainWindow.on('closed', () => { mainWindow = null; app.quit(); });
   mainWindow.removeMenu();
-  handle('choose-file', choose);
+  handle('choose-file', () => choose());
+  handle('choose-pair', () => choose(true));
+  handle('voice-begin',()=>{
+    if (!mainWindow.isFocused() || !voiceReady()) throw new Error('请先配置本地语音模型和 Python 环境');
+    return voice.begin();
+  });
+  handle('voice-cancel',()=>voice.cancel());
+  handle('voice-finish',({id,bytes})=>voice.finish(id,bytes));
   handle('forget-file', () => { clear(); diagnostic('revoked'); });
   handle('hide-panel', hidePanel);
   handle('open-tasks',()=>openService('tasks'));
@@ -155,6 +178,7 @@ function createWindow() {
     ? openService('studio') : openService(mediaIntent(intent)?'media':'canvas',intent));
   handle('quit-panel', () => app.quit());
   handle('run-intent', async input => {
+    voice.cancel();
     const result = await context.run(input);
     diagnostic(result.level);
     return result;

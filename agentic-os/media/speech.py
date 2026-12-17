@@ -10,6 +10,14 @@ from pathlib import Path
 
 
 _RATE = 16000
+
+
+@lru_cache(maxsize=1)
+def converter():
+    from opencc import OpenCC
+    return OpenCC("t2s")
+
+
 _STAMP = r"(?:\d{2,6}:)?[0-5]\d:[0-5]\d[.,]\d{3}"
 _TIMING = re.compile(rf"({_STAMP})\s+-->\s+({_STAMP})(?:\s+.*)?")
 
@@ -133,6 +141,11 @@ def transcribe(path: str, model_dir: str, max_seconds: float) -> list[dict]:
             audio = _decode(source, min(max_seconds, 3600))
     except (av.FFmpegError, OSError, ValueError):
         return []
+    return recognize_audio(audio, model_dir, max_seconds)
+
+
+def recognize_audio(audio, model_dir, max_seconds):
+    """Shared offline VAD and inference for decoded 16 kHz mono samples."""
     if not len(audio) or max(audio.max(), -audio.min()) < 0.001:
         return []
 
