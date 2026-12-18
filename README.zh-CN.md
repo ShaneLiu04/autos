@@ -1,186 +1,183 @@
-<p align="center"><img src="docs/assets/autos.svg" width="76" alt="AutOS"></p>
-<h1 align="center">AutOS · 智行 OS｜AI 原生 Agentic OS</h1>
-<p align="center">
-  <strong>关掉窗口，工作还在。</strong><br>
-  本地优先的开源 AI 原生操作系统，理解你的工作，而不只执行指令。
-</p>
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-00796b" alt="Apache-2.0"></a>
-  <img src="https://img.shields.io/badge/Node.js-22.13%2B-315573" alt="Node.js 22.13+">
-  <img src="https://img.shields.io/badge/desktop-Windows-315573" alt="Windows 桌面">
-  <img src="https://img.shields.io/badge/inference-local_CPU-00796b" alt="本地 CPU 推理">
-</p>
+<p align="center"><img src="docs/assets/autos.svg" width="72" alt="AutOS"></p>
+<h1 align="center">AutOS · 智行 OS｜AI 原生智能体操作系统</h1>
+<p align="center"><strong>把目标交给系统，把每次判断的依据留在手里。</strong></p>
 <p align="center">
   <a href="README.md">English</a> · <strong>简体中文</strong> ·
   <a href="#快速开始">快速开始</a> · <a href="#产品演示">产品演示</a> ·
-  <a href="#系统架构">系统架构</a> · <a href="#linux">Linux</a> · <a href="GUIDE.zh-CN.md">完整指南</a> · <a href="#参与贡献">参与贡献</a>
+  <a href="#开发软件能力">开发者 SDK</a> · <a href="#系统架构">系统架构</a> ·
+  <a href="#linux">Linux</a> · <a href="#参与贡献">参与贡献</a>
+</p>
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-00796b" alt="Apache 2.0"></a>
+  <img src="https://img.shields.io/badge/Node.js-22.13%2B-315573" alt="Node.js 22.13+">
+  <img src="https://img.shields.io/badge/Windows-native_desktop-315573" alt="Windows 原生桌面">
+  <img src="https://img.shields.io/badge/Linux-experimental-52677b" alt="Linux 实验构建">
 </p>
 
-![AutOS 运行实录合成：项目画布、原片时间轴与创作室](docs/assets/hero.png)
+**AutOS 是本地优先的 AI 原生智能体操作系统原型。** 做项目复盘时，你可以从一句目标开始，在同一张画布里看趋势、查原文、写判断，再把需要持续关注的指标交给后台。资料变化后，系统会把待复核的内容带回来，同时保留你当时看到的依据。
 
-**在 AutOS，工作的基本单位是任务，而不是应用窗口。** 桌面助手可以帮你点击按钮。AutOS 让工作在关窗后延续：问题可以重新打开，结论可以追溯到原文，后台任务能停下来等你审批，已确认的文稿修改也能撤销。
+![AutOS 工作画布：核对指标、组织汇报、重启服务，再审核单行更正](docs/demos/15-board.gif)
 
-比如准备项目汇报，同一组资料可以展开为指标曲线、里程碑或可编辑的演示稿。测试表更新后，固定的查询会纳入新数据；已经引用的证据则锁定当时核对过的版本。
+**留意图里的 86.4% 和 91.2%。** 示例表格被更正后，画布先隐藏失效数值。你核对新行并确认，系统只更新这一张卡片。重启前写下的发布门槛、批注与布局都保留了。达到门槛也不会自动批准上线。
 
-AutOS 将 **Skydive 式桌面交互扩展到操作系统层**，提供运行在现有系统之上的用户态环境、独立的 Linux 桌面会话和实验性虚拟机启动镜像。项目与 OpenAI 无隶属关系。
+Skydive 展示了智能体操作现有软件的方式。AutOS 探索的是另一层设计：**软件提供计算能力，操作系统按任务组织内容与界面。** 有结构化数据时，智能体可以直接读取获准使用的字段；人则通过趋势图、时间轴和原文做判断。换一种视图，不必重新导入一遍资料。
 
-## 发展方向
-
-目前，授权来源、固定查询和可编辑视图已接入同一工作空间。部分工作流仍需切换视图或单独配置 Java 引擎。已验证的范围见 [A01–A10 验收记录](docs/acceptance.zh-CN.md)。
-
-**下一步：让同一个意图贯穿桌面。** 选中一份报告，要求与上月对比，再补一句“只看退化项”。系统应就地更新视图，保留证据，不扩大授权。这是下一阶段目标，尚未打通连续语音流程。
-
-[A11–A22 发展大纲](docs/roadmap.md)围绕五个系统抽象展开：意图即进程、知识即文件系统、界面即运行时、记忆即系统状态、智能即调度资源。
+AutOS 构建在现有操作系统之上。Windows 原生桌面是主要体验，Linux 仍为实验构建。项目独立开发，与 OpenAI 无隶属关系。
 
 ## 快速开始
 
-准备 **Node.js 22.13+** 和 npm，在仓库根目录运行：
+准备 Node.js 22.13+ 和 npm，在 Windows 仓库根目录执行：
 
 ```powershell
 npm.cmd --prefix agentic-os ci
-npm.cmd --prefix agentic-os run system
+npm.cmd --prefix agentic-os run native
 ```
 
-打开[统一桌面](http://127.0.0.1:7667/)，输入 **“分析星舟项目过去半年的进展”**。点击九月的低点，回到 CSV 核对 **69.8%**，再选择「关联同月资料」，查看同期会议记录。这条路径不需要 API 密钥、模型权重或 Java。
+安装依赖后，也可双击 [Start-AutOS.cmd](Start-AutOS.cmd)。桌面会自动启动本地服务，使用空闲回环端口。**以下体验不需要 API 密钥、模型权重或 Java。**
 
-现在可以在同一个工作区打开画布、预算、媒体、创作室和可选后台任务。[控制中心](http://127.0.0.1:7667/control.html) 可设置默认布局、管理授权、查看缓存与审计记录。[统一运行说明](docs/system.md) 介绍目录配置和验收方法。下方保留的是此前版本的实录，最新导航和入口已有变化。
+### 第一次项目复盘
 
-![从一句话到项目进展，再回到表格原行和同月纪要](docs/demos/04-sources.gif)
+1. 在首页点「复盘星舟项目」，或输入 `分析星舟项目进展`。点击九月低点，回到[示例 CSV](agentic-os/canvas-examples/实验室/回归测试.csv)核对 **69.8%**。
+2. 按 `Ctrl+K` 选择「工作画布」，点击「加入当前查询来源」。核对清单再确认。画布绑定来源版本，不沿用查询的日期筛选。
+3. 点九月的柱子，选择「关联此行」。系统会推荐同期[评审纪要](agentic-os/canvas-examples/会议/评审纪要.md)。只勾选真正支持判断的行，写下理由，保存检查点。
+4. 回到画布添加笔记，输入「切换到汇报」。拖动卡片的点阵手柄，调整指标与批注的宽度。点「演示画布」隐藏编辑控件，按 `Esc` 返回。
 
-**从其他应用唤起。** 另开一个终端执行 `npm.cmd --prefix agentic-os run desktop -- --system`。按 `Ctrl+Alt+J`，输入“咔哒一下”，回车进入创作室。默认快捷键被占用时会尝试 `Ctrl+Alt+K`。首页、控制中心和创作室支持中英文切换。
-
-**按住说话，核对后执行。** [配置本地语音](docs/roadmap.md#local-dictation)后，在桌面面板按 `Ctrl+O` 选择文件。按住 `F8`，等录音提示出现后说“打开当前文件”，松开即可核对或编辑文字，再按回车执行。语音在本地处理，不常驻监听。
-
-**从上一窗口带入选中文字。** 在支持的 Windows 编辑控件中选中文字，按 `Ctrl+Alt+J` 唤起面板，再按 `Ctrl+Shift+V`，30 秒内点击「从上一窗口导入选中文字」。点击后才尝试读取一次，先预览再确认。不支持的控件可手动粘贴。
-
-**跨应用对比，不必先保存文件。** 在[临时选区](docs/roadmap.md#temporary-selections)中，只填 A 可以查找；确认前再填 B 可以对比两段正文或两块表格区域。打开预览时会撤销上一份资料的授权。系统不监听剪贴板，不把选区加入索引。
-
-**不上传报告，直接找退化项。** 在 Windows 桌面面板按 `Ctrl+Shift+O`，先选[基线报告](docs/metrics-baseline.md)，再选[当前报告](docs/metrics-current.md)。15 秒内点击「只看退化项」：延迟升高、吞吐下降。展开任意一项，核对两份报告的原始行。切换「只看待核对」，单独查看单位变化、新增和缺失项。
-
-**再看发布决定改了什么。** 不必重新选文件，按 `Alt+5` 展开「发布决定」，查看从“扩大试点”到“暂停扩大试点”的两段原文。点「全部章节」可以看到，“测试环境”虽然换了位置，正文却没有变。按 `Alt+4` 回到指标视图。两个视图共用同一对本地快照，完成后按 `Esc` 清除。
-
-面板根据当前授权和资料结构显示操作。指标对比要求表格中的指标名、单位和优化方向一致；正文对比按唯一标题匹配，不推断决策原因。已有[单份前后值报告](docs/metrics-example.md)时，使用 `Ctrl+O` 和 `Alt+4`。[格式与复验说明](docs/roadmap.md#metric-reports)
+**两个入口，适合两种场合。** 在其他应用中按 `Ctrl+Alt+J` 唤起 Windows 面板，快捷键冲突时备用 `Ctrl+Alt+K`。在工作空间内按 `Ctrl+K` 查找操作、待审事项及已授权扩展。方向键选择，回车打开，`Esc` 取消。普通搜索不会自动执行同名扩展。
 
 <details>
-<summary><strong>按需安装：</strong>极简体验、本地模型、自己的文件与可选 Java 引擎</summary>
+<summary><strong>按需配置：</strong>网页模式、个人资料、本地模型与 Java 引擎</summary>
 
-- **免安装体验**：单独执行 `node agentic-os/server/index.js --examples`，打开[旅行工作空间](http://127.0.0.1:7660/)。启动完整体验前先停止单独运行的服务。
-- **本地模型**：先停止服务，再按需准备模型并重启。以下命令在 Windows PowerShell 和 Python 3.12 上验证。准备脚本固定模型版本并核验权重摘要。
+- **网页模式**：把 `run native` 替换为 `run system`，打开[首页](http://127.0.0.1:7667/)。此时若需要 Windows 面板，再另开终端运行 `npm.cmd --prefix agentic-os run desktop -- --system`。原生与网页模式默认使用不同的示例库。文档中的 7667 端口链接仅适用于网页模式。
+- **自己的资料**：把 `AGENTICOS_WORKSPACE` 和 `AGENTICOS_DATA` 设为两个独立、互不嵌套的绝对路径，再启动原生桌面。网页模式使用 `node agentic-os/server/index.js --system`，不要带 `--examples`。选择工作区即授权本地索引，建议先用小型专用目录，不要选择整个用户目录。
+- **本地模型**：先停止服务，按需要运行以下准备命令。首次下载需联网。只用听写时，在媒体准备命令后加 `--asr-only` 即可，不需要写作模型。
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r agentic-os\media\requirements.txt
 .\.venv\Scripts\python.exe scripts\prepare-media.py
 .\.venv\Scripts\python.exe scripts\prepare-writer.py
-npm.cmd --prefix agentic-os run system
 ```
 
-- **自己的资料**：将 `AGENTICOS_WORKSPACE` 指向允许索引的专用目录，`AGENTICOS_DATA` 指向另一个私有数据目录。执行 `node agentic-os/server/index.js --system`，不带 `--examples`。不要将整个用户目录交给索引器。
-- **可选任务引擎**：后台预算审批、增强 Office/PDF 解析和检索融合依赖单独构建的 Java 运行时。没有 Java，仍可使用旅行编辑和基础项目画布。详见[安装与复现实验指南](GUIDE.zh-CN.md)。
-- **端口**：tour 在一个 Node 进程中提供多个示例，使用 7660 和 7663–7666。请先停止占用这些端口的旧实例。
+- **可选 Java 引擎**：后台预算审批与增强 Office/PDF 解析需要另外构建兼容的后端。[适配器配置](agentic-os/README.md) · [工作区设置](docs/system.md) · [完整指南](GUIDE.zh-CN.md)
+- **最小示例**：只用 Node 运行 `node agentic-os/server/index.js --examples`，打开[旅行编辑示例](http://127.0.0.1:7660/)。这是独立示例，不包含统一桌面。
 
 </details>
 
 ## 产品演示
 
-### 记得画面，找回那句话
+### 让系统持续关注一项指标
 
-试试“树林里的视频说了什么”。原片没有字幕，文件名也没有提示。视觉模型从画面找到 **00:07–00:14**，语音模型独立识别出“图书馆”。点击转写，直接听原声；也可以反过来用“语音：图书馆”找画面。
+输入 `持续关注星舟项目首条命中率低于90%`。内置资料的最新值是 86.4%，确认后会立即生成一份草稿。目标绑定具体来源、阈值、期限和触发预算。你可以明确告诉系统，下次复核要先列证据，再给建议。
 
-![描述画面、核对声音、展开原片时间轴、按语音反查](docs/demos/05-media.gif)
+![AutOS 持续意图：完全退出浏览器，后台生成草稿，重启后审核，再记录决定](docs/demos/16-17-goals.gif)
 
-[打开媒体画布](http://127.0.0.1:7667/canvas.html) · [带声音的原片](agentic-os/media-examples/C001.mp4) · [样本与验收依据](docs/media-fixtures.md)
+实录使用另一组延迟测试数据。Chrome 完全退出后，P95 从 **184 ms 变为 236 ms**。重新打开页面前，测试直接读取 SQLite，确认已经产生一份草稿，画布仍为空。重启服务后，待审的还是同一份。确认后才写入独立笔记；如果同时填写决定，系统会在同一事务中保存判断依据。[复现实验](scripts/demos/16-17-goals.py) · [目标生命周期](docs/roadmap.md#standing-goals)
 
-### 让素材进入作品，保留最后一笔
+### 从一条更正的数据，追到受影响的决定
 
-在画布中引用一个片段，进入创作室打开《林间的约定》。把关键帧和时间码放入指定章节，再亲自写下结尾。作者的正文与机器转写分别保存。
+十二月的数值被更正，不等于新增了一月份的数据。184 ms 和 236 ms 是同一期的两版记录。AutOS 标出依赖旧值的决定，同时保留没有变化的 **200 ms 评审门槛**。你可以追加新的判断，再从指标反查两版决定。
 
-![林间片段从媒体画布进入创作室，最终导出带来源的 Word](docs/demos/06-clip.gif)
+![AutOS 证据时间线：对照新旧原文、回看历史画布，再从指标反查决定](docs/demos/12-13-history.gif)
 
-[打开创作室](http://127.0.0.1:7667/studio.html) · [下载《林间的约定》](docs/demos/06-clip.docx) · [英文 Word](docs/demos/06-field-notes.docx) · [Markdown](docs/demos/06-field-notes.md)
+同项目、同月份只代表可能相关。只有你确认的事实才算决策依据。回看历史画布不会重放任务。[保留与撤权规则](docs/roadmap.md#evidence-history) · [复现实录](scripts/demos/12-13-history.py)
 
-### 更多用户操作
+### 从语音、选区和媒体开始工作
 
 <details>
-<summary><strong>不离开记事本：</strong>只改上限，不重复整个问题</summary>
+<summary><strong>对比两份报告，不必上传文件</strong> · Windows 面板，无需模型</summary>
 
-![全局热键、文件授权、预算纠正与返回原窗口](docs/demos/02-intent.gif)
+按 `Ctrl+Shift+O`，依次选择[基线](docs/metrics-baseline.md)和[当前报告](docs/metrics-current.md)。15 秒内输入「只看退化项」：延迟上升，吞吐下降。「只看待核对」会单列单位变化、新增和缺失。按 `Alt+5` 核对发布决定，按 `Alt+4` 回到数字。两种视图共用同一对只读快照。[格式说明](docs/roadmap.md#metric-reports)
 
-按 `Ctrl+O` 明确授权一份文件。先核对 3,000 元上限，15 秒内补一句“改成 3600”，结果从超出 400 元变成剩余 200 元。按 `Esc` 清除授权，并在系统允许时返回原窗口。
+按 `Ctrl+Shift+V` 打开临时选区。对支持的 Windows 控件，可在 30 秒内主动请求上一窗口的选中文字，再预览确认。也可以手动粘贴。只填 A 可以查找，填 A 和 B 可以对比；A 还可送入工作画布成为**未保存草稿**。`Esc` 清除授权。[原生选区说明](docs/roadmap.md#windows-selection-handoff)
 
 </details>
 
 <details>
-<summary><strong>先看差额再确认：</strong>布局与正文分别保留</summary>
+<summary><strong>对着同一张图，更换描述再核对</strong> · 本地 Whisper 与 Chinese CLIP</summary>
 
-![重排卡片、预览费用修改、重启恢复并撤销](docs/demos/01-workspace.gif)
+![按住 F8 预览听写，确认后比较图片与描述，换词重试并撤权](docs/demos/21-visual.gif)
 
-把预算拖到第一列，然后调整住宿金额。取消预览不产生修订，确认后再撤销只会还原金额，不会打乱先前排好的布局。
+按 `Ctrl+I` 选择 JPEG 或 PNG。按住 `F8` 说话，松开核对文字，按回车才匹配。修改描述后旧结果不再代表新请求。在统一模式中，还可以只把已核对的文字带入画面订阅预览，不传图片、不自动订阅。实录使用合成麦克风，余弦相似度不是概率，也不是开放式问答。
 
-</details>
-
-<details>
-<summary><strong>关掉所有窗口：</strong>回来继续审批同一个后台任务</summary>
-
-![核对金额与执行计划，重启服务后继续同一任务](docs/demos/03-tasks.gif)
-
-确认前可查看预算项目、金额、上限和执行步骤。另一窗口已经处理审批时，旧提示会失效。暂停中的任务可以跨 Node 重启继续，前提是原 Java 工作进程仍存活。
+[原生桌面指南](docs/native-desktop.md) · [复现图文实录](scripts/demos/21-visual.py)
 
 </details>
 
 <details>
-<summary><strong>固定问题：</strong>下次打开，自动纳入新资料</summary>
+<summary><strong>让新视频主动找到采访提纲</strong> · 在授权目录建立七天订阅</summary>
 
-![固定语义目录、切换项目、更新数据、恢复并导出可编辑图表](docs/demos/04-brief.gif)
+![新视频进入目录后，系统匹配树林片段，用户核对同期语音并把两份引用加入工作画布](docs/demos/18-20-activity.gif)
 
-语义目录保存问题与时间范围。下载的 [PowerPoint 示例](docs/demos/04-brief.pptx) 则记录交付时的确切版本。
+输入 `订阅画面：绿色树林里的小路`，选择目录和提纲，确认后再加入新文件。样片中的目标画面位于 **00:07–00:14**。语音模型独立识别该区间的讲述。先回放原片，批准后两份引用才一起进入画布。整个过程不需要持续录屏。
+
+[订阅规则](docs/roadmap.md#activity-runtime) · [带声音的原片](agentic-os/media-examples/C001.mp4) · [媒体检索实录](docs/demos/05-media.gif) · [复现主动发现](scripts/demos/18-20-activity.py)
 
 </details>
 
 <details>
-<summary><strong>选区改写与多格式交付：</strong>从素材证据到可编辑文件</summary>
+<summary><strong>把证据带进可编辑的交付件</strong> · 创作室、Word 与 PowerPoint</summary>
 
-![合并图表、图片和视频帧，导出后撤销来源授权](docs/demos/05-evidence.gif)
+![创作室：选择段落、核对改写提案并保留其余正文](docs/demos/06-writing.gif)
 
-[下载带时间证据的汇报](docs/demos/05-evidence.pptx)
+在创作室打开《林间的约定》，把画面和时间码加入指定章节。局部改写先生成提案，你可以编辑、放弃或接受。原件不被覆盖。固定的查询跟随资料变化，已导出的文件保留交付时的版本。
 
-![选择风格样文，审阅本机模型续写，只改选中句子，撤销或采纳](docs/demos/06-writing.gif)
+[写作指南](docs/studio.md) · [带时间码的中文文稿](docs/demos/06-clip.docx) · [Word](docs/demos/06-field-notes.docx) · [Markdown](docs/demos/06-field-notes.md) · [PowerPoint](docs/demos/04-brief.pptx) · [含媒体的汇报](docs/demos/05-evidence.pptx)
 
-![恢复上次编辑的章节，调整插图顺序并导出 Word 与 Markdown](docs/demos/06-sources.gif)
+更多实录：[修改与撤销](docs/demos/01-workspace.gif) · [跨应用唤起](docs/demos/02-intent.gif) · [预算审批](docs/demos/03-tasks.gif) · [来源管理](docs/demos/04-sources.gif) · [生成汇报](docs/demos/04-brief.gif) · [片段引用](docs/demos/05-evidence.gif) · [双语编辑](docs/demos/06-sources.gif) · [从语音到文稿](docs/demos/06-clip.gif)
 
 </details>
 
-实录使用隔离的示例资料和原创绘景。录制后添加了字幕与点击标记，并缩短等待时间。Windows 演示只捕获参与交互的两个窗口，省略系统文件选择器。演示数据不代表模型准确率或实际响应延迟。
+实录使用隔离的示例资料，部分画面来自早期版本。录制时添加了字幕和点击标记，省略了部分文件选择步骤并压缩等待时间，不代表实际延迟或通用识别准确率。
+
+## 开发软件能力
+
+**开发者提供数据处理逻辑，AutOS 负责授权、渲染和交付。** 在「能力中心」安装[检索质量示例](agentic-os/public/quality.autos.json)，授权 `实验室/回归测试.csv`，然后按 `Ctrl+K` 选择这项能力。也可以在全局面板输入 `运行能力：检查检索质量`。结果列出低于 75% 的记录及行号。确认固定到画布后重启，引用仍在；撤权后旧结果不再展示。
+
+![AutOS 原生桌面实录：安装、单文件授权、全局调用、重启与卸载](docs/demos/21-22-native.gif)
+
+无需安装到桌面，就能用命令行检查外部能力包：
+
+```sh
+node agentic-os/scripts/sdk.mjs validate sdk/examples/follow-up.autos.json
+node agentic-os/scripts/sdk.mjs run sdk/examples/follow-up.autos.json sdk/examples/review.md
+```
+
+示例返回第 3、5 行的两条待办。API 1 支持 CSV/TSV 数值比较、逐行文本提取和带时间戳的本地转写。扩展使用 JSON 声明，**不执行第三方脚本**。[SDK 契约](sdk/README.md) · [语音示例](sdk/examples/interview.autos.json) · [原生桌面录制脚本](scripts/demos/21-22-native.py)
 
 ## 系统架构
 
-### 四个运行时，用户始终可以接管
+**四个运行时协作完成同一项工作。** Intent 识别范围和修正，Content 准备获准使用的证据，Agent 调度受限操作并在需要时等待审批，Surface 把结果组织为可以继续操作的界面。用户改变指令后，迟到的旧结果不能覆盖当前视图。
 
-**意图运行时**处理范围与纠正，**内容运行时**提供授权资料，**执行运行时**选择能力并按需等待审批，**界面运行时**把结果装配成可操作的视图。查询中途改变要求，过期响应不会覆盖已保存的画布。
+[![意图、内容、智能体、界面四个运行时及反馈路径](docs/assets/runtime.zh-CN.svg)](docs/assets/runtime.zh-CN.svg)
 
-[![AutOS 整体技术架构：输入、运行时、交互反馈、本地推理、状态与权限](docs/assets/runtime.zh-CN.svg)](docs/assets/runtime.zh-CN.svg)
+### 复用计算，不固定答案
 
-### 语义目录跟随新资料，引用锁定原版本
+- **内容**：[五份资料离线实验](scripts/measure-cache.mjs)中，改动一份 CSV 后只重新解析一份，复用其余四份，图表显示新值。
+- **界面**：缓存兼容的组件顺序，数据与布局分别校验。复用汇报版式，不意味着沿用旧数据。
+- **推理**：[本地 CPU 写作实验](docs/writer-cache.md)中，只改提示词末尾，复用 187 个前缀 token，新增计算 7 个输入 token。模型仍会生成新回答。设置 `AUTOS_KV_CACHE=1` 按需启用。
 
-表格更新后，保存的项目分析可以重新计算。视频被替换后，原来的第七秒却不能指向另一幅画面。后台准备索引和摘要，前台打开证据或导出前再次检查来源。
+[![内容索引、检索、证据核验与缓存生命周期](docs/assets/content.zh-CN.svg)](docs/assets/content.zh-CN.svg)
 
-[![内容认知与缓存生命周期：后台增量理解、前台检索与原文核验、缓存失效](docs/assets/content.zh-CN.svg)](docs/assets/content.zh-CN.svg)
-
-[内容层设计](docs/autos-content-design.md) · [时间语义文件系统](docs/autos-media-design.md) · [源码对照](docs/skydive-engineering.md) · [图稿生成脚本](scripts/readme-art.py)
+[内容层设计](docs/autos-content-design.md) · [多模态处理](docs/autos-media-design.md) · [交互工程对照](docs/skydive-engineering.md) · [图稿源码](scripts/readme-art.py)
 
 ## 本地运行边界
 
-- **默认行为**：示例仅监听本机回环地址。SQLite 以明文保存派生内容、任务记录和修订，适合可信的单用户环境。
-- **可选模型**：Chinese-CLIP 检索抽样画面，Whisper 转写语音，Qwen 生成写作提案。快速镜头可能漏检，转写可能有同音字错误，模型也可能虚构细节。发布前请核对原件。
-- **权限与审计**：[批量导出](docs/export-control.md) 需要目标目录授权和当次文件清单确认；[网页资料](docs/web-sources.md) 需要逐页授权，刷新失败会标出旧快照日期。撤权不会收回已经下载的文件。
-- **缓存与记忆**：内容索引与布局缓存分开。设置 `AUTOS_KV_CACHE=1` 可启用[本地写作模型的 KV 前缀复用](docs/writer-cache.md)，单工作区只留一条内存序列，空闲 120 秒后释放，不保存回答缓存。
-- **能力边界**：远端文本模型需要明确配置。GPU/NPU 异构调度和 Java 进程丢失后的原任务恢复尚未实现。
+- **数据**：本地服务只监听回环地址。SQLite 以明文存储索引、笔记、目标和修订，适合可信的单用户环境，不是加密保险箱。
+- **授权**：临时选区不自动加入索引。删除或撤销来源会清除依赖它的检查点，包括附带的画布快照。独立笔记和已导出的副本仍保留。[批量导出](docs/export-control.md) · [网页快照](docs/web-sources.md)
+- **算力**：前台请求可延后或打断后台媒体处理。内存紧张时可回收工作进程，从文件开头重试。已验证 CPU 路径，尚未验证 GPU/NPU 性能、连续视频理解或通用自主执行。
+- **持续性**：服务运行时才能观察变化，关机期间不计算。暂停中的 Java 任务要跨 Node 服务重启恢复，原执行进程必须仍然存活。
+
+## 产品演进
+
+下一轮聚焦同一件事：**切换工具时，用户不必重新交代目标、寻找证据、重做修改或重复授权。** 优先统一桌面操作语言和视觉层级，减少语音、选区与媒体之间的重复输入，并在权限边界清晰的前提下扩展 SDK。
+
+[发展大纲](docs/roadmap.md) · [工作画布复验](scripts/demos/15-board.py) · [样例媒体说明](docs/media-fixtures.md)
 
 ## Linux
 
 [Linux 实验镜像](docs/linux-image.md) 在 x86-64 QEMU 虚拟机中运行来宾自己的 Node 与 SQLite 服务。验收覆盖空白虚拟盘安装、查询与固定、重启恢复、升级，以及故障版本试启动失败后回到原版本。不会直接写入物理磁盘或改动宿主引导项。
 
-[X11 桌面会话](docs/linux-session.md) 与[图形来宾试验](docs/linux-graphics.md) 已分别验证原生终端切换、真实 Chromium 画布渲染和查询落库。图形验证镜像与可安装串口版是两个不同构建，镜像不随 Apache 源码包分发。[跨系统契约](docs/linux-contracts.md) · [A01–A10 验收记录](docs/acceptance.zh-CN.md)
+[X11 桌面会话](docs/linux-session.md) 已接入统一系统服务。[A21 虚拟盘试验](docs/native-desktop.md#linux-x11) 在同一套 X11 构建中验证安装、原生应用切换、扩展恢复、升级及故障回退。此次使用 Xvfb 与轻量 xterm 客户端；早期 [Chromium 来宾试验](docs/linux-graphics.md)和串口版仍为独立验证，不代表裸机图形安装器。镜像不随 Apache 源码包分发。[跨系统契约](docs/linux-contracts.md) · [A01–A10 验收记录](docs/acceptance.zh-CN.md)
 
 ## 参与贡献
 

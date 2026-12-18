@@ -1,188 +1,183 @@
-<p align="center"><img src="docs/assets/autos.svg" width="76" alt="AutOS"></p>
+<p align="center"><img src="docs/assets/autos.svg" width="72" alt="AutOS"></p>
 <h1 align="center">AutOS · AI-Native Agentic OS</h1>
-<p align="center">
-  <strong>Pick up the work, not the window.</strong><br>
-  An open-source, local-first Agentic OS that understands your work, not just your commands.
-</p>
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-00796b" alt="Apache-2.0"></a>
-  <img src="https://img.shields.io/badge/Node.js-22.13%2B-315573" alt="Node.js 22.13+">
-  <img src="https://img.shields.io/badge/desktop-Windows-315573" alt="Windows desktop">
-  <img src="https://img.shields.io/badge/inference-local_CPU-00796b" alt="Local CPU inference">
-</p>
+<p align="center"><strong>Give your desktop a goal. Keep the evidence behind every decision.</strong></p>
 <p align="center">
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> ·
   <a href="#quick-start">Quick start</a> · <a href="#product-tour">Demos</a> ·
-  <a href="#architecture">Architecture</a> · <a href="#linux">Linux</a> · <a href="#contributing">Contribute</a>
+  <a href="#build-a-capability">SDK</a> · <a href="#architecture">Architecture</a> ·
+  <a href="#linux">Linux</a> · <a href="#contributing">Contribute</a>
+</p>
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-00796b" alt="Apache 2.0"></a>
+  <img src="https://img.shields.io/badge/Node.js-22.13%2B-315573" alt="Node.js 22.13+">
+  <img src="https://img.shields.io/badge/Windows-native_desktop-315573" alt="Windows desktop">
+  <img src="https://img.shields.io/badge/Linux-experimental-52677b" alt="Linux experimental">
 </p>
 
-![Three AutOS workspaces captured from the running product: a live project chart, a video timeline and a draft under review](docs/assets/hero.png)
+**AutOS is a local-first operating environment for work that spans applications.** Ask for a project review, inspect a chart down to its source row, and keep a watch on the metric. If the data changes, the system can bring you a draft for review while the original decision stays tied to the evidence you saw.
 
-**AutOS makes the task, not the application, the unit of work.** A desktop agent can click through windows. AutOS gives the work a life beyond those windows: a question you can reopen, evidence you can verify, a background job that can wait for your decision, and edits you can undo.
+![A project review becomes an editable briefing. After a restart, one changed CSV row is reviewed and updated in place.](docs/demos/15-board.gif)
 
-For example, ask for a project review. The same evidence becomes a chart, a timeline or an editable presentation. A saved question follows the next spreadsheet update, but a citation stays bound to the exact version you reviewed.
+**Watch the number change from 86.4% to 91.2%.** The board hides the outdated result until the user reviews the new row. Their note, layout and release criterion survive the restart. A better number does not grant permission to ship.
 
-AutOS explores **Skydive-style interaction at the OS layer**. Its main runtime works above an existing operating system. It also includes an experimental Linux session and bootable VM builds. This is an independent project, not an OpenAI product.
+Skydive-style desktop interaction raises a useful design question: when software already exposes structured data, why make an agent recover it from pixels? AutOS separates **what a tool can do** from **how you work with its results**. The same source can feed a chart, a document, a standing goal and a decision record. The runtime checks the source version and the user's permission at each handoff.
 
-## Where AutOS is going
-
-Today, a shared workspace connects authorized sources, saved queries and editable views. Some workflows still require separate views or an optional Java engine. [A01–A10 validation notes](docs/acceptance.zh-CN.md) document the tested boundaries.
-
-**Next: one request across the desktop.** Select a source, ask for a comparison, then say “only show regressions.” The goal is to change the view without losing the evidence or silently widening access. This is a design target, not a shipped voice workflow.
-
-The [A11–A22 roadmap](docs/roadmap.md) treats intent as a process, knowledge as a file system, the interface as a runtime, memory as system state, and intelligence as a schedulable resource.
+AutOS runs above an existing OS. The Windows host is the primary desktop experience; Linux builds are experimental. This is an independent project, not an OpenAI product.
 
 ## Quick start
 
-From the repository root, with **Node.js 22.13+** and npm:
+From the repository root on Windows, with Node.js 22.13+ and npm:
 
-```sh
-npm --prefix agentic-os ci
-npm --prefix agentic-os run system
+```powershell
+npm.cmd --prefix agentic-os ci
+npm.cmd --prefix agentic-os run native
 ```
 
-Open [Home](http://127.0.0.1:7667/). Enter **分析星舟项目过去半年的进展** (“Review the last six months of Project Xingzhou”). Click the September dip, verify **69.8%** in the original CSV and open the meeting notes from that month. This path works without an API key, model download or Java service.
+After installation, [Start-AutOS.cmd](Start-AutOS.cmd) launches the same session. Electron starts a local service on a free loopback port. **The first walkthrough needs no API key, model weights or Java runtime.** Home and the command menu support English; several tools still use Chinese labels. Use the exact sample commands below.
 
-The [shared system profile](docs/system.md) puts the canvas, editor, local media, budget workspace and optional approval queue on one origin. Visit [Controls](http://127.0.0.1:7667/control.html) to inspect reuse, change your preferred view, approve an individual web page, or preview a batch export. Existing recordings show earlier milestone builds; the current navigation has changed.
+### Your first project review
 
-![A project review, from a natural-language request to the spreadsheet row and a related decision](docs/demos/04-sources.gif)
+1. On Home, select **Review Xingzhou** or enter `分析星舟项目进展`. Select the September dip and verify `69.8%` in [the sample CSV](agentic-os/canvas-examples/实验室/回归测试.csv).
+2. Press `Ctrl+K`, choose **Work board**, and select `加入当前查询来源`. Check the source list before confirming. This adds source references, not a frozen copy of the query's date filter.
+3. Select September on the board and click `关联此行`. The matching [review minutes](agentic-os/canvas-examples/会议/评审纪要.md) are a suggestion. Select the lines that actually support your decision, write a short rationale and save the checkpoint.
+4. Return to the board. Add a note, type `brief`, and drag the dotted handle to arrange the briefing. `演示画布` hides editing controls. Press `Esc` to return.
 
-**Try the desktop shortcut.** In another terminal, run `npm --prefix agentic-os run desktop -- --system`. Press `Ctrl+Alt+J`, type `Open Studio` and hit Enter. The Windows panel uses `Ctrl+Alt+K` if the default is occupied. Home, Controls and Studio support English and Chinese; the other interfaces primarily use Chinese.
-
-**Speak, review, then run.** After [local speech setup](docs/roadmap.md#local-dictation), set `AUTOS_ASR_LANGUAGE=en` before starting the desktop. Select a file with `Ctrl+O`, hold `F8` while saying “Open the current file,” then release. Review or edit the transcript and press Enter. Audio stays local. This is push-to-talk, not continuous listening.
-
-**Bring selected text into AutOS.** Select text in a supported Windows edit control and summon the panel with `Ctrl+Alt+J`. Press `Ctrl+Shift+V` and click `从上一窗口导入选中文字` within 30 seconds. The button requests one selection for preview. Review it before granting access. If the control is unsupported, paste plain text instead.
-
-**Compare two apps without saving files.** Use [temporary selection](docs/roadmap.md#temporary-selections) A for local search, or fill B as well before confirming to compare two passages or spreadsheet ranges. Opening the preview revokes the previous source. AutOS does not monitor the clipboard or index the selected text.
-
-**Spot a regression without uploading either report.** In the Windows panel press `Ctrl+Shift+O`, select the [baseline](docs/metrics-baseline.md) first and the [current report](docs/metrics-current.md) second. Choose `只看退化项` or type `regressions only` within 15 seconds. Latency rose and throughput fell. Expand either result to see both original lines. `unmatched only` isolates the changed unit, added metric and missing metric.
-
-**See what changed in the decision.** Press `Alt+5` and expand `发布决定`. The team went from expanding the pilot to pausing it for review. Choose `全部章节` to see that the test environment stayed the same, even though the section moved. Press `Alt+4` to return to the figures. Both views use the same two local snapshots. Press `Esc` when finished to clear them.
-
-The desktop offers actions based on the current grant and file structure. Metric comparison requires explicit tables with matching names, units and directions. Text comparison matches unique headings; it does not infer why the decision changed. For a [single before/after table](docs/metrics-example.md), use `Ctrl+O` and `Alt+4`. [Format and validation](docs/roadmap.md#metric-reports).
+**Two ways in.** `Ctrl+Alt+J` opens the Windows panel from another application (`Ctrl+Alt+K` is the fallback). `Ctrl+K` inside the workspace brings up destinations, pending reviews and authorized extensions. Use the arrows and Enter to select, or Esc to close. Search text does not silently become an extension call.
 
 <details>
-<summary><strong>Choose a setup:</strong> minimal demo, local models, your files or the optional Java engine</summary>
+<summary><strong>Choose your environment:</strong> browser, your own files, local models or Java</summary>
 
-- **No install:** run `node agentic-os/server/index.js --examples` alone, then open [the travel workspace](http://127.0.0.1:7660/). Stop it before starting the full tour.
-- **Local models:** stop the service, prepare the models you want, then restart it. Python 3.12 and Windows PowerShell were used for the commands below. Downloads are separate from the source tree and checked against pinned hashes.
+- **Browser:** run `npm --prefix agentic-os run system` instead of `run native`, then open [Home](http://127.0.0.1:7667/). To attach the Windows panel to this service, run `npm --prefix agentic-os run desktop -- --system` separately. The two launch modes use separate example stores. Links to port 7667 in this guide refer to the web profile only.
+- **Your files:** set `AGENTICOS_WORKSPACE` and `AGENTICOS_DATA` to separate, non-nested absolute directories before starting the native host. For the web host use `node agentic-os/server/index.js --system` without `--examples`. Choosing a source folder authorizes indexing. Start with a small, dedicated folder, not your home directory.
+- **Local models:** stop the host and run only the preparation steps you need. The first downloads require internet access. For speech alone use `--asr-only` on the media command.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r agentic-os\media\requirements.txt
 .\.venv\Scripts\python.exe scripts\prepare-media.py
 .\.venv\Scripts\python.exe scripts\prepare-writer.py
-npm.cmd --prefix agentic-os run system
 ```
 
-- **Your files:** set `AGENTICOS_WORKSPACE` to a dedicated source folder and `AGENTICOS_DATA` to a separate private folder. Run `node agentic-os/server/index.js --system` without `--examples`. Selecting a workspace authorizes local indexing. Do not point it at an entire home directory.
-- **Optional task engine:** the approval queue and enhanced Office/PDF retrieval use a separately built Java runtime. See the [runtime guide](agentic-os/README.md). The workspace and basic project canvas run without it.
-- **Already running a demo?** Stop standalone instances first. The tour uses ports 7660 and 7663–7666. On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`.
+- **Optional Java runtime:** budget approvals and enhanced Office/PDF ingestion require a compatible, separately built backend. [Adapter setup](agentic-os/README.md) · [Model and workspace settings](docs/system.md)
+- **Minimal sample:** `node agentic-os/server/index.js --examples` runs the [travel editor](http://127.0.0.1:7660/) without npm dependencies. This is a standalone example, not the unified desktop.
 
 </details>
 
 ## Product tour
 
-### Find a moment by sight. Verify it by sound.
+### Follow a goal after you close the window
 
-The video has no subtitles or descriptive filename. Ask `树林里的视频说了什么` (“What was said in the forest?”). The image model finds **00:07–00:14**. A separate speech model places the spoken word “library” in the same interval. Click the transcript to listen for yourself.
+Enter `持续关注星舟项目首条命中率低于90%`. With the bundled data, the latest value is 86.4%, so confirming this rule produces a draft immediately. You choose the source, threshold, lifetime and trigger budget. Save a review preference if you want the next draft to put evidence first.
 
-![Find the forest scene by its pixels, inspect the timeline, then use speech to find it again](docs/demos/05-media.gif)
+![While Chrome is closed a local measurement crosses a threshold. After restart the user reviews one draft and records a decision.](docs/demos/16-17-goals.gif)
 
-[Open Media](http://127.0.0.1:7667/canvas.html) · [Original clip with sound](agentic-os/media-examples/C001.mp4) · [How the fixtures were made](docs/media-fixtures.md)
+The recording uses a separate latency fixture. Chrome exits before P95 changes from **184 to 236 ms**. The test reads SQLite before reopening the UI: one draft exists and the board is untouched. After a service restart, the same draft awaits review. Approving it creates an independent note; an optional decision is recorded in the same transaction. [Run the experiment](scripts/demos/16-17-goals.py) · [Goal lifecycle](docs/roadmap.md#standing-goals)
 
-### Finish a draft without giving up the pen
+### Find the decision affected by a correction
 
-Choose *A Light Across the Bay* → *The night crossing* → *Field notes*. Ask for one sentence about the ferry horn. Compare the proposed text with the original. Edit it, approve it or press `Esc` to discard it. AutOS saves a revision without overwriting the source file.
+December's corrected value is not a new month. The original 184 ms and corrected 236 ms refer to the same observation. AutOS flags the linked decision, shows the **unchanged 200 ms rule** beside it and lets a reviewer append a new judgment. A read-only historical view never replays a job.
 
-![Studio discovers an unfinished passage, generates a local proposal and rewrites only the selected sentence](docs/demos/06-writing.gif)
+![Compare the original and revised evidence, then follow a measurement back to two decisions](docs/demos/12-13-history.gif)
 
-[Open Studio](http://127.0.0.1:7667/studio.html) · [Editable Word file](docs/demos/06-field-notes.docx) · [Markdown export](docs/demos/06-field-notes.md) · [Writing guide](docs/studio.md)
+Only explicitly selected facts count as dependencies. A shared project and month suggest a connection, not causation. [Evidence rules](docs/roadmap.md#evidence-history) · [Reproduce the recording](scripts/demos/12-13-history.py)
 
-### Explore the other workflows
+### Speak, select and revise without losing context
 
 <details>
-<summary><strong>Stay in the current app.</strong> Correct a budget without repeating the whole request.</summary>
+<summary><strong>Compare two reports without uploading them</strong> · Windows panel, no model needed</summary>
 
-![Invoke AutOS from Notepad, authorize one file, adjust the limit and return](docs/demos/02-intent.gif)
+Press `Ctrl+Shift+O` and select [baseline](docs/metrics-baseline.md) and [current](docs/metrics-current.md) in order. Within 15 seconds, enter `regressions only`. Latency rose while throughput fell. `unmatched only` separates changed units, additions and missing values. Press `Alt+5` to compare the release decisions, then `Alt+4` to return to numbers. The same two snapshots support both views. [Supported formats](docs/roadmap.md#metric-reports)
 
-Open a trip plan in Notepad. Grant a read-only snapshot with `Ctrl+O`. After checking a ¥3,000 limit, type `Actually 3600` within 15 seconds. The result changes from **¥400 over** to **¥200 left**. `Esc` clears access and returns focus to the original window when Windows permits.
+For a passage from another app, use `Ctrl+Shift+V`. On supported Windows controls, explicitly request the previous window's selection within 30 seconds. Review it or paste plain text. Use A alone for search, A and B for comparison, or send A as an **unsaved** board draft. `Esc` clears the grant. [Selection handoff](docs/roadmap.md#windows-selection-handoff)
 
 </details>
 
 <details>
-<summary><strong>Preview a change.</strong> Move a card, check the difference, reopen and undo.</summary>
+<summary><strong>Check an image by voice</strong> · local Whisper and Chinese CLIP</summary>
 
-![Change one expense, preview the new total and undo it after a restart](docs/demos/01-workspace.gif)
+![A spoken description is reviewed before matching an image. A revised description changes the score.](docs/demos/21-visual.gif)
 
-Move the itinerary, then change the hotel budget. The preview shows both the item and total. Dismissing it creates no revision. Undoing the accepted edit keeps the new layout.
+Use `Ctrl+I` for a JPEG or PNG. Hold `F8` to speak, review the final transcript, then press Enter. A partial transcript is a preview, not a command. Editing the description retires the previous match. In system mode you can carry the reviewed **text only** into a discovery preview. The image is not subscribed or indexed. The demo uses a synthetic microphone. Similarity is not a probability or open-ended visual question answering.
 
-</details>
-
-<details>
-<summary><strong>Close the window.</strong> Come back to the exact task waiting for approval.</summary>
-
-![Review every budget item before resuming the same Java task across a Node service restart](docs/demos/03-tasks.gif)
-
-Check the amounts, limit and plan before approving. A decision in another window invalidates the pending prompt. The Java worker must stay alive for a paused task to survive a Node restart.
+[Native guide](docs/native-desktop.md) · [Voice and image recording](scripts/demos/21-visual.py)
 
 </details>
 
 <details>
-<summary><strong>Save the question.</strong> Reopen a project review with fresh figures.</summary>
+<summary><strong>Bring new footage to an interview brief</strong> · authorized folder, seven-day watch</summary>
 
-![Pin an intent, switch projects, reopen the updated view and export a native PowerPoint chart](docs/demos/04-brief.gif)
+![Discover a forest scene in an incoming video, review its matching speech and add two references to the board](docs/demos/18-20-activity.gif)
 
-The saved folder follows the question and date range. The downloaded file captures a specific revision. [Download the editable presentation](docs/demos/04-brief.pptx).
+Enter `订阅画面：绿色树林里的小路`, select a folder and a brief, then add a new file. In the sample, visual matching locates **00:07–00:14**. Whisper independently identifies what was said in that interval. Review the original before both references are added together. No automatic upload or continuous screen capture.
+
+[Watch rules](docs/roadmap.md#activity-runtime) · [Original video](agentic-os/media-examples/C001.mp4) · [Media search demo](docs/demos/05-media.gif) · [Reproduce discovery](scripts/demos/18-20-activity.py)
 
 </details>
 
 <details>
-<summary><strong>Bring your sources.</strong> Combine clips, charts and writing in editable files.</summary>
+<summary><strong>Turn evidence into an editable deliverable</strong> · Studio, Word and PowerPoint</summary>
 
-![Turn selected frames and current metrics into slides, then withdraw access to the clip](docs/demos/05-evidence.gif)
+![Propose a change to one passage and keep the rest of the draft intact](docs/demos/06-writing.gif)
 
-[Presentation with timed evidence](docs/demos/05-evidence.pptx)
+In Studio, choose *A Light Across the Bay → The night crossing → Field notes*. Review a rewrite, edit it or discard it before saving. The source stays intact. A pinned query follows changes; an export captures a specific revision.
 
-![Restore the last section, arrange illustrations, export to Word and switch languages](docs/demos/06-sources.gif)
+[Writing guide](docs/studio.md) · [Word](docs/demos/06-field-notes.docx) · [Markdown](docs/demos/06-field-notes.md) · [PowerPoint](docs/demos/04-brief.pptx) · [Slides with media](docs/demos/05-evidence.pptx) · [Chinese document with timecode](docs/demos/06-clip.docx)
 
-![Chinese walkthrough: cite a spoken line in a manuscript and export its source frame](docs/demos/06-clip.gif)
-
-[Chinese Word example with a timestamped frame](docs/demos/06-clip.docx)
+More recordings: [editing and undo](docs/demos/01-workspace.gif) · [Windows handoff](docs/demos/02-intent.gif) · [budget approval](docs/demos/03-tasks.gif) · [source review](docs/demos/04-sources.gif) · [briefing](docs/demos/04-brief.gif) · [clip citations](docs/demos/05-evidence.gif) · [multilingual editing](docs/demos/06-sources.gif) · [speech to document](docs/demos/06-clip.gif)
 
 </details>
 
-The recordings show real interactions with isolated sample data. Captions and click markers were added, and waits were shortened. The Windows walkthrough captures only the participating windows and omits the system file picker. The sample artwork and narration are synthetic. These are not latency or accuracy benchmarks.
+Recordings use isolated sample data. Some show earlier navigation. Captions and pointer markers were added, file pickers may be omitted and waits are shortened. These are workflow demonstrations, not speed or accuracy benchmarks.
+
+## Build a capability
+
+**An extension supplies a transformation. AutOS supplies the permission check, renderer and review step.** In **能力中心**, install the [quality-check example](agentic-os/public/quality.autos.json), grant `实验室/回归测试.csv` and use `Ctrl+K` to select it. You can also enter `运行能力：检查检索质量` in the global panel. Rows below 75% appear with line numbers. Pin the result, restart, then revoke the grant. The old card becomes unavailable.
+
+![Install, authorize, invoke and uninstall a capability on the native desktop](docs/demos/21-22-native.gif)
+
+Try an external package without installing it:
+
+```sh
+node agentic-os/scripts/sdk.mjs validate sdk/examples/follow-up.autos.json
+node agentic-os/scripts/sdk.mjs run sdk/examples/follow-up.autos.json sdk/examples/review.md
+```
+
+The sample returns the two unchecked items on lines 3 and 5. API 1 supports bounded CSV/TSV comparisons, text extraction and time-stamped speech cues. It does **not** run third-party scripts. [SDK contract](sdk/README.md) · [Speech example](sdk/examples/interview.autos.json) · [Native desktop recording](scripts/demos/21-22-native.py)
 
 ## Architecture
 
-### Four runtimes, one review loop
+**Four runtimes share one task.** Intent resolves scope and corrections. Content prepares authorized evidence. Agent coordinates bounded execution and review. Surface binds results to components that can trigger another action. If a request is superseded, its late response cannot replace the active view.
 
-**Intent** resolves scope and corrections. **Content** finds authorized material. **Agent** selects a bounded operation and pauses when approval is required. **Surface** turns the result into interactive components. A correction can interrupt a pending query; late responses cannot replace the last committed view.
+[![Intent, Content, Agent and Surface runtimes and their feedback paths](docs/assets/runtime.svg)](docs/assets/runtime.svg)
 
-[![AutOS runtime architecture: input, routing, execution, content, interactive views, local inference, storage and review](docs/assets/runtime.svg)](docs/assets/runtime.svg)
+### Reuse work without freezing the answer
 
-### A folder follows an intent. A citation follows a version.
+- **Content:** in the [five-source offline check](scripts/measure-cache.mjs), editing one CSV invalidated one parse. Four sources were reused and the chart picked up the new value.
+- **Layout:** the viewer cache stores compatible component order separately from the evidence. A briefing can reuse the arrangement while verifying new rows.
+- **Inference:** in a [local CPU writer run](docs/writer-cache.md), changing a prompt's final word reused 187 prefix tokens and evaluated 7 new input tokens. The model still generated an answer. Set `AUTOS_KV_CACHE=1` to opt in.
 
-Change a spreadsheet and the saved review can refresh. Replace a video and the old citation must not jump to a different scene. Background processing prepares indexes and summaries; the foreground rechecks the source before opening or exporting evidence.
+[![Content ingestion, retrieval, evidence checks and cache lifetime](docs/assets/content.svg)](docs/assets/content.svg)
 
-[![Background indexing feeds live retrieval; local writing can reuse compatible token prefixes.](docs/assets/content.svg)](docs/assets/content.svg)
-
-[Content design](docs/autos-content-design.md) · [Media pipeline](docs/autos-media-design.md) · [Desktop interaction design](docs/skydive-engineering.md) · [Rebuild the graphics](scripts/readme-art.py)
+[Content design](docs/autos-content-design.md) · [Media pipeline](docs/autos-media-design.md) · [Interaction research](docs/skydive-engineering.md) · [Artwork source](scripts/readme-art.py)
 
 ## What runs locally
 
-- **Default:** example workspaces bind to loopback. Local rules handle navigation and supported edits. SQLite stores derived content, task history and revisions in plaintext. This is a single-user environment, not an encrypted vault.
-- **Optional:** [Chinese-CLIP](https://huggingface.co/Xenova/chinese-clip-vit-base-patch16) ranks sampled frames, [Whisper](https://huggingface.co/Systran/faster-whisper-tiny) transcribes speech, and [Qwen](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) proposes prose. Retrieval can miss a fast shot, and a model can mishear or invent details. Review before publishing.
-- **Control and consent:** [batch export](docs/export-control.md) requires both a directory grant and an approved manifest. [Web snapshots](docs/web-sources.md) require a configured URL and an explicit fetch. Use the ledger to inspect the outcome; granting access is not the same as approving a write.
-- **Memory:** content and layout caches are separate. Set `AUTOS_KV_CACHE=1` to opt into the local writer's [measured prefix reuse](docs/writer-cache.md). The writer holds one sequence in memory for up to 120 idle seconds. It does not cache answers.
-- **Limits:** remote text models require explicit configuration. Revocation cannot recall a file already downloaded. GPU/NPU scheduling and recovery from a lost Java process are not implemented.
+- **Data:** local services listen on loopback. SQLite stores indexes, notes, goals and revisions in plaintext. Use a trusted single-user machine; this is not an encrypted vault.
+- **Consent:** temporary selections are not silently indexed. Deleting or revoking a source removes dependent checkpoints, including attached board snapshots. Independent notes and previously exported copies remain. [Export policy](docs/export-control.md) · [Web snapshots](docs/web-sources.md)
+- **Compute:** foreground requests can defer or interrupt media indexing. Under memory pressure the system can release the worker and retry the file from the beginning. CPU is the tested path. GPU/NPU performance, continuous video understanding and general autonomous execution are not established.
+- **Continuity:** the local service must be running to observe changes. It does not work while powered off. A paused Java task survives a Node restart only if its worker is still alive.
+
+## Product direction
+
+The next release is about making these workflows feel like one product. The priorities are a consistent command language and visual system, smoother transitions between speech, selection and media, and a broader SDK with explicit access boundaries. **The test is whether a user can change tools without losing evidence, edits or control.**
+
+[Engineering roadmap](docs/roadmap.md) · [Reproduce the board demo](scripts/demos/15-board.py) · [Sample provenance](docs/media-fixtures.md)
 
 ## Linux
 
 The web examples remain user-space applications. A separate experimental [Linux image](docs/linux-image.md) boots the local Node and SQLite runtime on x86-64 QEMU. The acceptance run exercises a fresh virtual disk, a saved query across reboot, an upgrade and a deliberately failing trial with rollback. No physical disk or host bootloader is modified.
 
-The [X11 session](docs/linux-session.md) runs in Openbox. The [graphical guest tests](docs/linux-graphics.md) independently verified native terminal handoff, Chromium rendering and an actual query committed from the browser. The graphical validation ISO and the installable serial system are separate builds. See [cross-platform contracts](docs/linux-contracts.md) and [acceptance results](docs/acceptance.zh-CN.md). Image binaries are local build products, not part of the Apache-licensed source package.
+The [X11 session](docs/linux-session.md) runs in Openbox. The [A21 disk trial](docs/native-desktop.md#linux-x11) boots an installed X11 system, verifies native app switching and capability persistence, then tests upgrade and rollback. It uses a light xterm client in Xvfb. Earlier [Chromium guest validation](docs/linux-graphics.md) and the serial image are separate tests, not a bare-metal graphical installer. See [cross-platform contracts](docs/linux-contracts.md) and [acceptance results](docs/acceptance.zh-CN.md). Image binaries are local build products, not part of the Apache-licensed source package.
 
 ## Contributing
 
