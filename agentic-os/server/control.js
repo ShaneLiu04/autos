@@ -52,8 +52,9 @@ export class ControlCenter {
       return c.serial(async()=>{
         this.exports.pending.clear();
         tx(c.db,()=>{
-          for (const table of ['canvas_views','canvas_folders','canvas_clips','studio_current','view_preferences'])
+          for (const table of ['canvas_views','canvas_folders','canvas_clips','studio_current','view_preferences','autos_preferences'])
             c.db.prepare(`DELETE FROM ${table} WHERE root=?`).run(c.root);
+          c.goals?.tick();
           for (const table of ['studio_style','studio_focus'])
             c.db.prepare(`DELETE FROM ${table} WHERE substr(source,1,64) IN
               (SELECT id FROM studio_roots WHERE root=?)`).run(c.root);

@@ -14,30 +14,39 @@
     AutOS
   </a>
   <span id="status" role="status">正在连接…</span>
+  <a href="/board.html" data-en="Work board">工作画布</a>
+  <a href="/history.html" data-en="Evidence history">证据与时间</a>
+  <a href="/goals.html" data-en="Standing goals">持续意图</a>
+  <a href="/activity.html" data-en="Discovery">主动发现</a>
+  <a href="/extensions.html" data-en="Extensions">能力中心</a>
   <a href="/control.html" data-en="Control center">控制中心</a>
   <button id="language">EN</button>
 </header>
 <main>
   <section id="entry">
-    <div class="kicker">AUTOS &nbsp; / &nbsp; WORKSPACE</div>
-    <h1 data-en="Where did you leave off?">从上次停下的地方继续。</h1>
+    <div class="kicker">AUTOS &nbsp; / &nbsp; AI-NATIVE AGENTIC OS</div>
+    <h1 data-en="What are you working on?">这次，你想完成什么？</h1>
     <p id="summary"></p>
     <form>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 2Q11 11 20 12Q11 13 10 22Q9 13 0 12Q9 11 10 2M20 0Q20 4 24 4Q20 4 20 8Q20 4 16 4Q20 4 20 0"/></svg>
-      <input maxlength="240" id="intent" aria-label="Intent" autocomplete="off" autofocus required placeholder="搜索项目、找一个片段，或输入「找回草稿」">
+      <input maxlength="240" id="intent" aria-label="Intent" autocomplete="off" autofocus required placeholder="输入目标，或按 Ctrl + K 查找操作">
       <button type="submit" data-en="Go ↵">开始 ↵</button>
     </form>
     <div id="suggestions"></div>
   </section>
   <section id="continuity">
+    <a id="changed-extensions" href="/extensions.html" hidden><span data-en="Extension sources">扩展来源</span><b></b><em>→</em></a>
+    <a id="discoveries" href="/activity.html" hidden><span data-en="Discovery">新发现</span><b></b><em>→</em></a>
+    <a id="inbox" href="/goals.html" hidden><span data-en="Review drafts">待审草稿</span><b></b><em>→</em></a>
     <a id="resume" href="/canvas.html" hidden><span data-en="Last canvas">最近的画布</span><b></b><em>→</em></a>
     <a id="waiting" href="/tasks.html" hidden><span data-en="Review required">待你审批</span><b></b><em>→</em></a>
   </section>
   <nav>
-    <a href="/canvas.html"><small>01 &nbsp; / &nbsp; CANVAS</small><strong data-en="Verify a result">追溯项目进展</strong><span data-en="Charts, timelines and original evidence">查看图表、时间线与原始证据</span></a>
-    <a href="/studio.html"><small>02 &nbsp; / &nbsp; STUDIO</small><strong data-en="Finish a draft">继续未完成的文稿</strong><span id="drafts">正在读取文稿…</span></a>
-    <a href="/autos.html"><small>03 &nbsp; / &nbsp; WORKSPACE</small><strong data-en="Review a budget">核对与修改预算</strong><span data-en="Preview the difference, then decide">预览差额，确认后再写入修订</span></a>
-    <a id="tasks" href="/tasks.html"><small>04 &nbsp; / &nbsp; TASKS</small><strong data-en="Check a background job">跟进后台任务</strong><span data-en="Plan, approve and collect a report">审阅计划、审批与领取报告</span></a>
+    <a href="/board.html"><small>BOARD</small><strong data-en="Build a briefing">组织项目汇报</strong><span data-en="Bring charts, source rows and notes together">把趋势、原文和判断放在同一张画布</span></a>
+    <a href="/canvas.html"><small>SEARCH</small><strong data-en="Find the original">查找原始依据</strong><span data-en="Check a document, image or video moment">定位原始资料与媒体时间片</span></a>
+    <a href="/studio.html"><small>STUDIO</small><strong data-en="Finish a draft">继续未完成的文稿</strong><span id="drafts">正在读取文稿…</span></a>
+    <a href="/autos.html"><small>WORKSPACE</small><strong data-en="Review a budget">核对与修改预算</strong><span data-en="Preview the difference, then decide">预览差额，确认后再写入修订</span></a>
+    <a id="tasks" href="/tasks.html"><small>TASKS</small><strong data-en="Check a background job">跟进后台任务</strong><span data-en="Plan, approve and collect a report">审阅计划、审批与领取报告</span></a>
   </nav>
   <footer><span id="capabilities"></span><a href="/control.html#memory" data-en="Preferences & memory →">个性化与记忆 →</a></footer>
 </main>

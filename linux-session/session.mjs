@@ -27,11 +27,11 @@ export function settings(env) {
   };
 }
 
-export function healthy(url, timeout = 1500) {
+export function healthy(url, timeout = 1500, profile='autos_canvas') {
   return new Promise(resolve => {
     const req = http.get(url, {method:'HEAD', signal:AbortSignal.timeout(timeout)}, res => {
       res.resume();
-      resolve(res.statusCode === 200 && res.headers['x-autos-profile'] === 'autos_canvas'
+      resolve(res.statusCode === 200 && res.headers['x-autos-profile'] === profile
         && /^text\/html\b/i.test(res.headers['content-type'] || ''));
     });
     req.on('error', () => resolve(false));
@@ -108,13 +108,14 @@ export class Session {
   async tick(rc) {
     if (this.stopping) return;
     const {url, data} = this.config;
+    const system=this.config.env.AUTOS_SESSION_MODE==='system';
     if (!this.wm) this.start('wm', 'openbox', ['--config-file', rc]);
     if (!this.service) {
       if (this.browser) await this.terminate(this.browser);
       if (this.stopping) return;
       // Never adopt another listener on this port, even another canvas.
       const service = this.start('service', process.execPath,
-        [path.join(path.dirname(entry),'../agentic-os/server/index.js'), '--canvas'],
+        [path.join(path.dirname(entry),'../agentic-os/server/index.js'), system?'--system':'--canvas'],
         {stdio:['ignore','pipe','inherit']});
       this.misses = 0;
       let output = '';
@@ -129,10 +130,10 @@ export class Session {
     const service = this.service;
     // TCG can stall a probe for several seconds while translating a new process.
     const ready = service.listening && await healthy(url,
-      this.config.env.AUTOS_TCG === '1' ? 30000 : 1500);
+      this.config.env.AUTOS_TCG === '1' ? 30000 : 1500,system?'autos_system':'autos_canvas');
     if (this.stopping || service !== this.service) return;
     if (!ready) {
-      if (++this.misses >= (service.listening ? 3 : 30)) await this.terminate(service);
+      if (++this.misses >= (service.listening ? 3 : this.config.env.AUTOS_TCG==='1'?120:30)) await this.terminate(service);
       return;
     }
     this.misses = 0;

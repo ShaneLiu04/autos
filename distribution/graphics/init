@@ -8,6 +8,7 @@ mount -t sysfs sysfs /sys
 exec </dev/ttyS0 >/dev/ttyS0 2>&1
 mode=$(cat /sys/class/dmi/id/product_serial)
 echo "A09 BOOT $mode $(uname -r)"
+echo "A21 RELEASE $(cat /etc/autos-release)"
 ip link set lo up
 mkdir -p /dev/pts /dev/shm /state /media
 mount -t devpts -o mode=620,gid=5 devpts /dev/pts
@@ -31,7 +32,7 @@ export HOME=/state/home AGENTICOS_DATA=/state/db AGENTICOS_WORKSPACE=/state/work
 mkdir -p "$HOME" "$AGENTICOS_DATA" "$AGENTICOS_WORKSPACE"
 chown 65534:65534 "$HOME" "$AGENTICOS_DATA" "$AGENTICOS_WORKSPACE"
 mkfontdir /usr/share/fonts/misc
-export DISPLAY=:7 SHELL=/bin/sh LANG=C
+export DISPLAY=:7 SHELL=/bin/sh LANG=C AUTOS_TCG=1
 if [ "$mode" = browser ]; then
     export LANG=C.UTF-8 AUTOS_TCG=1
     # Xvfb has no GLX. Alpine's stock launcher accepts software-rendering

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>能力中心 · AutOS</title>
+<link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/extensions.css">
+<script type="module" src="/extensions.js"></script>
+<header>
+  <a class="brand" href="/">AutOS</a>
+  <a href="/board.html">工作画布</a>
+  <a href="/control.html">授权管理</a>
+</header>
+<main>
+  <div class="row head">
+    <div><small>CAPABILITY RUNTIME　/　API 1</small><h1>能力中心</h1></div>
+    <button id="example">试用示例包</button>
+    <button id="import" class="primary">＋ 导入能力包</button>
+    <input hidden id="file" type="file" accept=".json">
+  </div>
+  <p id="message" role="status"></p>
+  <div class="columns">
+    <aside><h2>已安装</h2><div id="catalog"></div></aside>
+    <section id="surface"></section>
+  </div>
+</main>
+<dialog id="confirm">
+  <small>REVIEW  /  本地授权</small>
+  <h2 id="question"></h2>
+  <pre id="scope"></pre>
+  <div class="row"><button id="cancel">取消</button><button class="primary" id="accept">确认</button></div>
+</dialog>
+</html>

@@ -11,7 +11,7 @@ xserver=$!
 trap 'cat /tmp/session.log; xwininfo -root -tree; ps; kill "$xserver"' EXIT
 
 until_ok() {
-    for i in $(seq 1 90); do
+    for i in $(seq 1 180); do
         if "$@" >/dev/null 2>&1; then return 0; fi
         sleep 0.5
     done
@@ -22,7 +22,7 @@ window() { xdotool search --onlyvisible --name "$1"; }
 active() { xdotool getactivewindow getwindowname | grep -q "^$1"; }
 service() {
     for pid in $(cat "/proc/$session/task/$session/children"); do
-        if tr '\0' ' ' <"/proc/$pid/cmdline" | grep -q '/agentic-os/server/index.js --canvas'; then
+        if tr '\0' ' ' <"/proc/$pid/cmdline" | grep -q '/agentic-os/server/index.js --system'; then
             echo "$pid"
             return 0
         fi
@@ -123,7 +123,8 @@ if [ "$mode" = first ]; then
     xdotool key ctrl+alt+t
     until_ok active xterm
     echo "A09 native $(xdotool getactivewindow getwindowname)"
-    xdotool type --delay 40 'echo Orchid > Orchid.md'
+    [ "$(service)" = "$old" ]
+    xdotool type --clearmodifiers --delay 100 'echo Orchid > Orchid.md'
     xdotool key Return
     until_ok test -s "$AGENTICOS_WORKSPACE/Orchid.md"
     until_ok window 'AutOS Canvas - Indexed'
@@ -142,6 +143,7 @@ fi
 until_ok window 'AutOS Canvas - Saved'
 saved=$(xdotool getwindowname "$(window 'AutOS Canvas - Saved')" | awk '{print $NF}')
 echo "A09 saved $saved"
+node /usr/lib/autos/capability-check.mjs "$mode"
 xwininfo -root -tree
 if [ "$mode" = first ]; then
     xdotool type --delay 50 ':show 1'

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>持续意图 · AutOS</title>
+<link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/goals.css">
+<script type="module" src="/goals.js"></script>
+<header>
+  <a class="brand" href="/">AutOS</a>
+  <a href="/board.html">工作画布</a>
+  <a href="/history.html">证据与时间</a>
+  <a href="/control.html">授权管理</a>
+</header>
+<main>
+  <div class="row title">
+    <div><small>INTENT RUNTIME</small><h1>持续意图</h1></div>
+    <span id="status">正在连接本机服务</span>
+    <button id="memories">个人记忆</button>
+    <button id="refresh">刷新</button>
+  </div>
+  <form id="command">
+    <input id="intent" maxlength="240" autocomplete="off" aria-label="持续关注的目标" placeholder="持续关注星舟项目，首条命中率低于 85% 时生成复核报告">
+    <button class="primary">预览目标</button>
+    <button id="manual" type="button">手动设置</button>
+  </form>
+  <div id="message" role="status"></div>
+  <div class="columns">
+    <aside><h2>我的目标</h2><div id="goals"></div></aside>
+    <section id="detail"></section>
+  </div>
+</main>
+<dialog id="setup">
+  <small>REVIEW  /  目标确认</small>
+  <h2>只跟踪这一条指标</h2>
+  <p id="reason"></p>
+  <label>已授权的来源和指标<select id="series"></select></label>
+  <p id="baseline"></p>
+  <div class="grid">
+    <label>最新值<select id="op"><option value="gt">严格高于</option><option value="lt">严格低于</option></select></label>
+    <label>阈值 <span id="unit"></span><input type="number" step="any" id="limit" required></label>
+    <label>有效期<select id="days"><option value="1">24 小时</option><option selected value="7">7 天</option><option value="30">30 天</option></select></label>
+    <label>最多触发次数<input id="budget" type="number" min="1" max="30" value="5"></label>
+  </div>
+  <label><input type="checkbox" id="notify"> 在桌面运行时发送系统通知（不展示原文）</label>
+  <p>立即核对最新一期，之后由本机服务持续检查。命中时只准备复核草稿，未经批准不写入画布。关闭窗口不停止服务，关机期间不运行。</p>
+  <div class="row"><button id="cancel">取消</button><button id="start" class="primary">确认并开始跟踪</button></div>
+</dialog>
+<dialog id="prefs">
+  <small>PERSONAL MEMORY</small>
+  <h2>个人记忆</h2>
+  <p>仅对当前工作区内的指定来源、项目和指标生效。处理建议只作为草稿文字，不会变成自动执行的指令。</p>
+  <div id="memory-list"></div>
+  <div id="personal">
+    <h3 id="scope"></h3>
+    <label>复核报告的顺序<select id="style"><option value="summary">结论在前</option><option value="evidence">证据在前</option></select></label>
+    <label>我的复核习惯<input id="instruction" maxlength="120" autocomplete="off" placeholder="例如：先复核压测环境，再核对灰度范围"></label>
+    <p>保存或忘记偏好会重新生成对应的待审草稿，不会改动已保存的笔记。</p>
+  </div>
+  <div class="row"><button id="close">关闭</button><button id="export">导出记忆</button><button id="remember" class="primary">确认记住</button></div>
+</dialog>
+<dialog id="approval">
+  <small>HUMAN REVIEW</small>
+  <h2>写入工作画布</h2>
+  <pre id="copy"></pre>
+  <label>同时记录我的决定（选填，留空则不建立检查点）
+    <input id="decision" maxlength="300" placeholder="例如：暂停扩大灰度，先复测" autocomplete="off">
+  </label>
+  <p>填写后将决定和当前指标行摘录写入「证据与时间」，来源撤权时会清除该检查点。</p>
+  <p>确认后将以上内容保存为一份独立本地笔记。撤销来源或删除偏好不会删除这份副本。不会修改原件、发布上线或对外发送。</p>
+  <div class="row"><button id="back">返回</button><button id="publish" class="primary">确认写入</button></div>
+</dialog>
+</html>

@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import {Canvas} from '../server/canvas.js';
 import {Kernel} from '../server/kernel.js';
+import {WorkBoard} from '../server/board.js';
+import {Extensions} from '../server/extensions.js';
 import {matchMedia,byteRange} from '../server/media.js';
 
 const clip = {id:'id',hash:'digest',name:'x.mp4',media:{kind:'video',duration:9,
@@ -82,6 +84,20 @@ test('media grants, model versions, picked citations and stale streams follow th
   const picked=await c.command({action:'cite',...item,label:'forged'});
   assert.equal(picked.clips.length,1);
   assert.doesNotMatch(JSON.stringify(picked.clips),/forged/);
+  const board=new WorkBoard(c);
+  const extensions=c.extensions=new Extensions(board);
+  const manifest=JSON.parse(fs.readFileSync(new URL('../../sdk/examples/interview.autos.json',import.meta.url)));
+  const {extensions:[{revision}],sources:[source]}=await extensions.request({action:'install',manifest,confirm:true});
+  const invoke=(action,extra)=>extensions.request({action,id:manifest.id,revision,confirm:true,...extra});
+  assert.equal(source.ext,'speech');
+  await invoke('grant',{source:source.id,hash:source.hash});
+  const {preview}=await invoke('run');
+  assert.deepEqual(preview.rows,[{line:2,start:5,end:6,label:'图书馆'}]);
+  const {choices}=await board.request();
+  const pinned=await board.request({action:'add',key:choices.find(r=>r.type==='media').key,version:0});
+  assert.equal(pinned.cards[0].start,item.start);
+  assert.equal(pinned.cards[0].hash,item.hash);
+  assert.doesNotMatch(kernel.db.prepare('SELECT cards FROM autos_boards').get().cards,/a\.mp4|图书馆/);
   const plain=new Canvas(kernel,{bridge:options.bridge});
   await plain.scan();
   assert.equal(plain.clips().length,0);
@@ -91,6 +107,8 @@ test('media grants, model versions, picked citations and stale streams follow th
   assert.equal((await restored.state()).clips.length,1);
   restored.close();
   fs.writeFileSync(file,'other');
+  await assert.rejects(invoke('pin',{token:preview.token}));
+  assert.equal((await board.request()).cards[0].type,'unavailable');
   assert.throws(()=>c.mediaFile(item),/变化/);
   await c.scan();
   assert.equal((await c.state()).clips.length,0);

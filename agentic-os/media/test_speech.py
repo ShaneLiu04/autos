@@ -64,6 +64,23 @@ class SpeechTests(unittest.TestCase):
             dict(start=6, end=6.5, text="again", origin="speech")
         ])
 
+    def test_low_memory_retries_one_span_without_publishing_partial_words(self):
+        import numpy as np
+        calls = []
+        def decode(clip, **options):
+            calls.append((options['beam_size'], options['word_timestamps']))
+            def output():
+                if len(calls) == 1:
+                    yield SimpleNamespace(start=0, end=.25, text="partial", words=None)
+                    raise MemoryError('test')
+                yield SimpleNamespace(start=0, end=.75, text="complete", words=None)
+            return output(), None
+        with patch.object(speech, "_model", return_value=SimpleNamespace(transcribe=decode)), \
+                patch("faster_whisper.vad.get_speech_timestamps", return_value=[dict(start=0, end=16000)]):
+            cues = speech.recognize_audio(np.ones(16000, dtype=np.float32), ".", 1)
+        self.assertEqual([c["text"] for c in cues], ["complete"])
+        self.assertEqual(calls, [(3, True), (1, False)])
+
 
 if __name__ == "__main__":
     unittest.main()

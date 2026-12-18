@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>证据与时间 · AutOS</title>
+<link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/history.css">
+<script type="module" src="/history.js"></script>
+<header>
+  <a class="brand" href="/">AutOS</a>
+  <a href="/board.html">工作画布</a>
+  <a href="/canvas.html">查找资料</a>
+  <a href="/control.html">授权管理</a>
+</header>
+<main>
+  <div class="top">
+    <div><small>EVIDENCE  /  TIME</small><h1>证据与时间</h1></div>
+    <div class="tabs">
+      <button id="explore">关联资料</button>
+      <button id="timeline">决策时间线 <b id="count">0</b></button>
+    </div>
+    <button id="pending">待复核 0</button>
+    <button id="refresh">刷新</button>
+  </div>
+  <p id="message" role="status"></p>
+  <section id="library">
+    <form id="search">
+      <select id="project" aria-label="项目"><option value="">全部项目</option></select>
+      <input type="month" id="month" aria-label="资料发生月份">
+      <input id="q" placeholder="搜索指标、会议结论或来源文件…" aria-label="搜索证据" maxlength="128" autocomplete="off">
+      <button class="primary">查找</button>
+      <button id="reset" type="button">重置</button>
+    </form>
+    <div class="columns">
+      <div class="panel">
+        <div class="row"><h2 id="matches">资料时间线</h2><button id="prev">上一页</button><button id="next">下一页</button></div>
+        <div id="facts"></div>
+      </div>
+      <div class="panel" id="draft">
+        <div class="row"><h2 id="draft-title">记录决定</h2><button id="discard">清空</button></div>
+        <p id="hint">先选一条原文，再核对同项目、同月份的关联资料。</p>
+        <div id="basket"></div>
+        <textarea id="decision" rows="2" maxlength="300" aria-label="决定与理由" placeholder="记录你的决定与理由，系统不会替你批准任务。" spellcheck="false"></textarea>
+        <label><input id="with-board" type="checkbox"> 同时保存工作画布与批注的只读副本</label>
+        <p class="policy">仅在本地保留勾选的证据与决定。撤权或删除来源将清除依赖该来源的整个检查点。</p>
+        <button class="primary" id="save" disabled>确认并保存检查点</button>
+      </div>
+    </div>
+  </section>
+  <section id="history" hidden>
+    <div class="columns records">
+      <div class="panel">
+        <div class="row"><h2 id="record-title">确认时间</h2><button id="all">全部记录</button></div>
+        <input id="filter" aria-label="筛选历史" placeholder="项目、决定、文件或日期…" autocomplete="off">
+        <div id="records"></div>
+      </div>
+      <div id="detail" class="panel"></div>
+    </div>
+  </section>
+</main>
+<dialog id="snapshot">
+  <div class="row"><small>READ ONLY  /  历史快照</small><button id="close">返回对照</button></div>
+  <div id="archive"></div>
+</dialog>
+</html>

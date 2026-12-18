@@ -21,11 +21,12 @@ function request(path, headers = {}, data) {
   });
 }
 const home = await request('');
-if (home.headers['x-autos-profile'] !== 'autos_canvas') throw Error('Canvas profile required');
+const profile=home.headers['x-autos-profile'];
+if (!['autos_canvas','autos_system'].includes(profile)) throw Error('AutOS profile required');
 const cookies = home.headers['set-cookie'].map(line => line.split(';')[0]);
 const headers = {
   cookie:cookies.join('; '), 'content-type':'application/json',
-  'x-matrix-csrf':cookies.find(c => c.startsWith('autos_canvas_csrf=')).split('=')[1]
+  'x-matrix-csrf':cookies.find(c => c.startsWith(profile+'_csrf=')).split('=')[1]
 };
 const api = async body => JSON.parse((await request('api/canvas', headers, body)).text);
 // Keep terminal control sequences out of workspace-derived strings.

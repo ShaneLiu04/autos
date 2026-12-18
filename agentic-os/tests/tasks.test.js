@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {TaskQueue} from '../server/tasks.js';
+import {WorkBoard} from '../server/board.js';
 
 function fixture(t) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(),'autos-queue-'));
@@ -31,6 +32,23 @@ function fixture(t) {
   }
   return {q,create,launched,request,view,publish,pause,craftId};
 }
+
+test('work board follows queue state without carrying the approval or budget details',async t=>{
+  const {q,pause,view}=fixture(t);
+  const job=pause();
+  const doc={id:'trip',name:view.file,hash:view.digest,stamp:'v1',text:'secret',facts:[]};
+  const space={db:q.db,root:q.root,serial:fn=>Promise.resolve().then(fn),clips:()=>[],
+    docs:new Map([[doc.id,doc]]),inspect:()=>doc,catalog:new Map([[doc.id,{allowed:true}]])};
+  const board=new WorkBoard(space,q);
+  const ref=(await board.request()).choices.find(entry=>entry.type==='task');
+  const result=await board.request({action:'add',key:ref.key,version:0});
+  assert.equal(result.cards[0].state,'waiting');
+  assert.doesNotMatch(JSON.stringify(result),/planRef|craftId|住宿|secret/);
+  q.command({action:'reject',id:job.id,craftId:job.craftId});
+  assert.equal((await board.request()).cards[0].state,'declined');
+  space.catalog.clear();
+  assert.equal((await board.request()).cards[0].type,'unavailable');
+});
 
 test('approval binds the displayed rows, limit and paused worker plan', t => {
   const {q,pause,view,publish,launched} = fixture(t);

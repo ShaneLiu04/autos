@@ -1,0 +1,14 @@
+{
+  "api": 1,
+  "id": "notes.followup",
+  "version": "1.0.0",
+  "title": "待办事项提取",
+  "command": "列出待办",
+  "permission": "snapshot.read",
+  "input": "lines",
+  "labels": [],
+  "filter": {"contains": "- [ ]"},
+  "unit": "",
+  "view": "list",
+  "trigger": "change-notice"
+}

@@ -15,6 +15,28 @@ test('reviewed dictation handles articles and sentence endings without rewriting
 });
 
 const clip=new Uint8Array([26,69,223,163,0]);
+test('partial dictation cannot dispatch, overlap, outlive the final result or survive cancellation',async()=>{
+  let now=0;
+  const first=Promise.withResolvers();
+  let calls=0;
+  const session=new VoiceSession({clock:()=>now,recognize:async()=>++calls===1?first.promise:'最终指令'});
+  const id=session.begin();
+  session.permit(['audio']);
+  now=2500;
+  const preview=session.preview(id,clip);
+  assert.equal(await session.preview(id,clip),'');
+  assert.equal(await session.finish(id,clip),'最终指令');
+  first.resolve('失效预览');
+  assert.equal(await preview,'');
+  assert.equal(await session.preview(id,clip),'');
+  const second=session.begin();
+  session.permit(['audio']);
+  now+=3000;
+  assert.equal(await session.preview(second,clip),'最终指令');
+  assert.equal(await session.preview(second,clip),'');
+  session.cancel();
+  await assert.rejects(session.finish(second,clip));
+});
 test('microphone requires a short-lived explicit request; no video or reuse',()=>{
   let now=0;
   const session=new VoiceSession({clock:()=>now});

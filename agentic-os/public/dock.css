@@ -1,0 +1,21 @@
+body:has(#autos-dock){margin-left:76px}
+#autos-dock{position:fixed;inset:0 auto 0 0;width:76px;background:#091727f5;border-right:1px solid #83bbce33;z-index:1500;display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 7px;overflow-y:auto;font:13px/1.4 "Microsoft YaHei",sans-serif;box-sizing:border-box}
+#autos-dock a{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;flex:1 0 48px;max-height:70px;width:62px;padding:5px 0;border-radius:13px;color:#aec5da;text-decoration:none;text-align:center;line-height:1.12;font-size:12px}
+#autos-dock svg{height:21px;width:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#autos-dock a:hover,#autos-dock a[aria-current]{background:#163d48;color:#78efd4}
+#autos-dock a:last-child{margin-top:auto}
+#autos-commands{padding:6px 9px;white-space:nowrap;border:1px solid #86ddce55;background:#16334a;border-radius:8px;color:#9df2dd;font:600 12px "Segoe UI",sans-serif;cursor:pointer}
+#autos-commands:hover{background:#225368}
+#autos-palette{width:min(590px,92vw);max-height:86vh;box-sizing:border-box;overflow:auto;border:1px solid #4c6a81;border-radius:20px;background:#0e2033;color:#effaff;box-shadow:0 25px 90px #0007;padding:14px;font:15px/1.45 "Segoe UI","Microsoft YaHei",sans-serif;margin:auto}
+#autos-palette:not([open]){display:none}
+#autos-palette::backdrop{background:#020915b8;backdrop-filter:blur(5px)}
+#autos-palette input{box-sizing:border-box;background:#071725;color:#effaff;border:1px solid #67d8c6;border-radius:12px;padding:13px 15px;width:100%;font:inherit;outline:none}
+#autos-palette>div{max-height:min(48vh,420px);overflow:auto;margin-top:10px}
+#autos-palette button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:14px;color:inherit;background:none;border:none;cursor:pointer;padding:10px 14px;border-radius:9px;font:inherit;text-align:left;overflow-wrap:anywhere}
+#autos-palette button span:last-child{font-size:12px;color:#91d8ce;white-space:nowrap}
+#autos-palette button:hover,#autos-palette button[aria-current=true]{background:#194653}
+#autos-palette>p{font-size:12px;color:#afc7dc;margin:12px 12px 2px}
+body:has(#autos-dock) header:has(~main #entry)>a:not(.brand){display:none}
+body.presenting #autos-dock{display:none}
+body.presenting:has(#autos-dock){margin-left:0}
+@media(max-width:850px){body:has(#autos-dock){margin-left:0}#autos-dock{display:none}body:has(#autos-dock) header:has(~main #entry)>a:not(.brand){display:inline}}

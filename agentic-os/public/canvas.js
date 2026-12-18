@@ -43,6 +43,7 @@ async function api(path, options) {
   const response = await fetch('/api/canvas' + path, {cache: 'no-store', ...options});
   profile=response.headers.get('X-Autos-Profile') || profile;
   if (profile==='autos_system') {
+    $('#board').hidden=false;
     $('header a').href='/';
     $('header a').title='AutOS Home';
   }
@@ -326,6 +327,7 @@ document.addEventListener('keydown',event=>{
 });
 
 $('#studio').onclick=()=>location.assign('/studio.html');
+$('#board').onclick=()=>location.assign('/board.html');
 $('#control').onclick=()=>location.assign('/control.html');
 $('#sources').onclick = () => {
   $('#accessError').textContent = '';

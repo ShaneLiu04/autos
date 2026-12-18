@@ -25,7 +25,7 @@ def idle():
         raise RuntimeError('QEMU already running; finish the other trial first')
 
 
-def build(iso_path, browser):
+def build(iso_path, browser, release='graphics', fault=False):
     idle()
     sys.path.insert(0, str(fetch(WHEEL, 'c45d8b18b49a9845e1548c697441632dbd87b29f20ecee819837577f11724a77')))
     import pycdlib
@@ -34,7 +34,7 @@ def build(iso_path, browser):
     # The shared /contracts.mjs imports /opt/autos/server. Point it at
     # the staged session's actual app instead of keeping two source trees.
     entries['opt/autos'] = (0o120777, b'/usr/lib/autos/agentic-os')
-    entries['etc/autos-release'] = (0o100644, b'graphics\n')
+    entries['etc/autos-release'] = (0o100644, (release+'\n').encode())
     entries['init'] = (0o100755, (HERE/'init').read_bytes().replace(b'\r\n', b'\n'))
     entries['trial'] = (0o100755, (HERE/'trial').read_bytes().replace(b'\r\n', b'\n'))
     with tempfile.TemporaryDirectory(dir=OUT) as work:
@@ -48,6 +48,8 @@ def build(iso_path, browser):
                 entries[name] = (0o100755 if name == 'usr/bin/autos-session' else 0o100644, file.read_bytes())
     entries['usr/lib/autos/NOTICE'] = (0o100644, (ROOT/'NOTICE').read_bytes())
     entries['usr/lib/autos/terminal.mjs'] = (0o100644, (HERE/'terminal.mjs').read_bytes())
+    if not fault:
+        entries['usr/lib/autos/capability-check.mjs'] = (0o100644, (HERE/'capability-check.mjs').read_bytes())
     base = json.loads((HERE.parent/'alpine.json').read_text())
     kernel = next(f for f in base if f.startswith('linux-virt-'))
     with tarfile.open(OUT/kernel, ignore_zeros=True) as tar:

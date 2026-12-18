@@ -7,6 +7,7 @@ import math
 import os
 from pathlib import Path
 import sys
+import time
 
 os.environ.update(HF_HUB_OFFLINE="1", TOKENIZERS_PARALLELISM="false",
                   OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1", OMP_NUM_THREADS="1")
@@ -15,7 +16,7 @@ import numpy as np
 from PIL import Image, ImageOps
 from speech import converter, transcribe
 
-ROOT = Path(__file__).resolve().parents[1] / "build" / "media"
+ROOT = Path(os.environ.get("AUTOS_MEDIA_ROOT") or Path(__file__).resolve().parents[1] / "build" / "media")
 VISION = ROOT / "vision"
 WEIGHTS = VISION / "onnx/model_quantized.onnx"
 MAX_SECONDS = 1800
@@ -24,12 +25,24 @@ LABELS = ("城市街道", "建筑物", "海岸沙滩", "高山湖泊", "树林�
           "交通工具", "桥梁", "花卉", "食物", "文字资料", "屏幕截图", "运动场", "河流", "瀑布")
 
 
+_cooperate = False
+_provider = None
+
+
+def checkpoint():
+    if _cooperate:
+        print('{"checkpoint":true}', flush=True)
+        if sys.stdin.buffer.readline().strip() != b"continue":
+            raise SystemExit(1)
+
+
 def models():
     return {"vision": WEIGHTS.is_file(), "asr": (ROOT/"asr/model.bin").is_file()}
 
 
 @lru_cache(maxsize=2)
 def runtime(kind):
+    global _provider
     from tokenizers import Tokenizer
     import onnxruntime as ort
 
@@ -40,8 +53,19 @@ def runtime(kind):
     options.enable_mem_pattern = False
     options.add_session_config_entry("session.intra_op.allow_spinning", "0")
     graph = WEIGHTS.with_name(kind+".onnx")
-    session = ort.InferenceSession(str(graph if graph.exists() else WEIGHTS), options,
-                                   providers=["CPUExecutionProvider"])
+    model = str(graph if graph.exists() else WEIGHTS)
+    device = os.getenv("AUTOS_VISION_DEVICE", "cpu").lower()
+    preferred = {"cuda": "CUDAExecutionProvider", "directml": "DmlExecutionProvider"}.get(device)
+    providers = ["CPUExecutionProvider"]
+    if preferred in ort.get_available_providers():
+        providers.insert(0, preferred)
+    try:
+        session = ort.InferenceSession(model, options, providers=providers)
+    except Exception:
+        if len(providers) == 1:
+            raise
+        session = ort.InferenceSession(model, options, providers=["CPUExecutionProvider"])
+    _provider = session.get_providers()[0]
     tokenizer = Tokenizer.from_file(str(VISION/"tokenizer.json"))
     tokenizer.enable_truncation(max_length=52)
     tokenizer.enable_padding()
@@ -57,6 +81,7 @@ def unit(vector):
 
 
 def infer(texts, images):
+    checkpoint()
     session, tokenizer, mean, std = runtime("image" if images else "text")
     encoded = tokenizer.encode_batch(texts or ["图像"])
     pixels = [((np.asarray(im.resize((224, 224), Image.Resampling.BICUBIC), dtype=np.float32)
@@ -124,8 +149,13 @@ def frames(container, stream, duration):
         yield from zip(stamps, infer([],batch))
 
 
-def inspect_media(path, kind):
+def inspect_media(path, kind, separate_speech=False):
     flags = models()
+    if _cooperate and flags["vision"] and kind in ("image", "video") and not label_vectors.cache_info().currsize:
+        # Compute reusable label vectors before loading the frame encoder.
+        # Splitting the passes keeps both graphs out of memory at the same time.
+        label_vectors()
+        runtime.cache_clear()
     scenes, cues, warnings = [], [], []
     duration = 0
     if kind=="image":
@@ -152,11 +182,15 @@ def inspect_media(path, kind):
                     scenes = timeline(frames(media,stream,duration), duration)
                 else:
                     warnings.append("视觉模型未安装")
+        if has_audio and flags["asr"] and separate_speech:
+            return {"kind":kind,"duration":round(duration,3),"scenes":scenes,"speech":[],
+                    "warnings":warnings,"needsSpeech":True}
         if has_audio and flags["asr"]:
             try:
                 # Never require both visual and speech models to fit in the indexer together.
                 runtime.cache_clear()
-                cues = transcribe(path, str(ROOT/"asr"),duration)
+                checkpoint()
+                cues = transcribe(path, str(ROOT/"asr"),duration,checkpoint)
                 for cue in cues:
                     cue["text"] = converter().convert(cue["text"])
                     for field in ["start","end"]:
@@ -194,13 +228,16 @@ def poster(path, kind, start):
 
 
 def main():
+    global _cooperate
     for raw in sys.stdin.buffer:
         try:
             msg = json.loads(raw)
+            _cooperate = msg.get("cooperate", False)
+            started = time.process_time()
             if msg["op"]=="query":
                 result = encode_text([msg["text"]])[0]
             elif msg["op"]=="index":
-                result = inspect_media(msg["path"],msg["kind"])
+                result = inspect_media(msg["path"],msg["kind"],msg.get("separateSpeech", False))
             elif msg["op"]=="poster":
                 result = poster(msg["path"],msg["kind"],msg["start"])
             elif msg["op"]=="subtitles":
@@ -208,7 +245,9 @@ def main():
                 result = subtitles(msg["text"],MAX_SECONDS)
             else:
                 raise ValueError("Unknown operation")
-            print(json.dumps({"result":result},ensure_ascii=True,allow_nan=False),flush=True)
+            usage = {"cpuMs": round((time.process_time()-started)*1000),
+                     "provider": _provider, "graphs": runtime.cache_info().currsize}
+            print(json.dumps({"result":result,"usage":usage},ensure_ascii=True,allow_nan=False),flush=True)
         except Exception as exc:
             print(json.dumps({"error":type(exc).__name__}),flush=True)
 

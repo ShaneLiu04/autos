@@ -1,0 +1,14 @@
+{
+  "api": 1,
+  "id": "interview.locations",
+  "version": "1.0.0",
+  "title": "采访片段定位",
+  "command": "查找图书馆采访",
+  "permission": "snapshot.read",
+  "input": "speech",
+  "labels": [],
+  "filter": {"contains": "图书馆"},
+  "unit": "",
+  "view": "list",
+  "trigger": "change-notice"
+}

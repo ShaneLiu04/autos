@@ -47,7 +47,7 @@ def active(machine):
     return version
 
 
-def stage(machine, version, mode='autos-check'):
+def stage(machine, version, mode='autos-check', trial=boot):
     """Never mutate the active data disk during an upgrade health check."""
     source = OUT / f'autos-{version}.iso'
     if digest(source) != source.with_suffix('.iso.sha256').read_text().split()[0]:
@@ -61,7 +61,7 @@ def stage(machine, version, mode='autos-check'):
         with (slot/'data.raw').open('xb') as f:
             f.write(b'AUTOS-EMPTY!')
             f.truncate(128*1024*1024)
-    text = boot(slot, version, mode, 'trial')
+    text = trial(slot, version, mode, 'trial')
     (machine/'next').write_text(version)
     (machine/'next').replace(machine/'current')
     print(f'Activated {version}', flush=True)

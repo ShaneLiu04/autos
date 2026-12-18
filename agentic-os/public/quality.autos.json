@@ -1,0 +1,14 @@
+{
+  "api": 1,
+  "id": "example.quality",
+  "version": "1.0.0",
+  "title": "检索质量复核",
+  "command": "检查检索质量",
+  "permission": "snapshot.read",
+  "input": "csv",
+  "labels": ["项目", "日期"],
+  "filter": {"column": "首条命中率(%)", "operator": "lt", "value": 75},
+  "unit": "%",
+  "view": "bars",
+  "trigger": "manual"
+}

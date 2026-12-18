@@ -73,6 +73,37 @@ test('reject unhealthy profiles, unsafe settings and repeated startup failures',
   await s.shutdown();
 });
 
+test('system session stages capability examples and uses a separate home for each account',async t=>{
+  const root=temp(t);
+  const overlay=path.join(root,'staged');
+  stage(overlay);
+  assert.ok(fs.existsSync(path.join(overlay,'usr/lib/autos/agentic-os/public/quality.autos.json')));
+  const srv=await listen(t);
+  const port=srv.address().port;
+  await new Promise(resolve=>srv.close(resolve));
+  const profiles=['one','two'].map(name=>settings({HOME:path.join(root,name),PORT:port,
+    AGENTICOS_DATA:path.join(root,name,'state'),AUTOS_SESSION_MODE:'system',SystemRoot:process.env.SystemRoot,
+    PATH:process.env.PATH,TMP:root,TEMP:root}));
+  for (const c of profiles) {
+    const s=new Session(c,(cmd,...args)=>cmd===process.execPath?spawn(cmd,...args):fake(cmd,...args));
+    try {
+      await s.tick();
+      for(let i=0;i<200&&!s.service.listening;i++) await delay(50);
+      await s.tick();
+      assert.ok(s.browser);
+      const response=await fetch(c.url);
+      assert.equal(response.headers.get('x-autos-profile'),'autos_system');
+      const jar=response.headers.getSetCookie().map(s=>s.split(';')[0]);
+      const headers={cookie:jar.join('; '),'x-matrix-csrf':jar.find(v=>v.startsWith('autos_system_csrf=')).split('=')[1],
+        'content-type':'application/json'};
+      const api=async body=>(await fetch(c.url+'api/extensions',{method:body?'POST':'GET',headers,body:JSON.stringify(body)})).json();
+      assert.equal((await api()).extensions.length,0);
+      const manifest=await (await fetch(c.url+'quality.autos.json')).json();
+      assert.equal((await api({action:'install',manifest,confirm:true})).extensions[0].status,'disabled');
+    } finally {await s.shutdown();}
+  }
+});
+
 test('real --canvas restarts, native handoff, browser restore and confirmed logout', async t => {
   const root = temp(t);
   const srv = await listen(t);

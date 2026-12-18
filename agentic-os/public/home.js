@@ -1,20 +1,12 @@
+import {route} from './workspace-entry.js';
 const $=id=>document.getElementById(id);
 let en=false, current=null, loading=false;
 const labels=[...document.querySelectorAll('[data-en]')].map(node=>[node,node.textContent]);
 const t=(cn,english)=>en?english:cn;
 
 function openIntent(raw) {
-  const value=raw.trim();
-  if (!value) return;
-  const local=[
-    [/^(?:找回草稿|继续写作|咔哒一下|打开创作室|open studio|resume writing)$/i,'studio'],
-    [/^(?:核对预算|修改预算|open budget|check budget)$/i,'autos'],
-    [/^(?:控制中心|设置|open controls|settings)$/i,'control'],
-    [/^(?:后台任务|查看审批|open tasks)$/i,current?.craft?'tasks':'control']
-  ].find(([match])=>match.test(value));
-  if (local) return location.assign(`/${local[1]}.html`);
-  if (/^(?:画布|open canvas)$/i.test(value)) return location.assign('/canvas.html');
-  location.assign('/canvas.html#'+new URLSearchParams({intent:value}));
+  const href=route(raw,current||{});
+  if (href) location.assign(href);
 }
 
 function render() {
@@ -28,6 +20,13 @@ function render() {
   $('resume').hidden=!view;
   $('resume').querySelector('b').textContent=view || '';
   $('waiting').hidden=!pending;
+  const count=current.goals?.pending||0;
+  $('inbox').hidden=!count;
+  $('discoveries').hidden=!current.discoveries;
+  $('changed-extensions').hidden=!current.extensionNotices;
+  $('changed-extensions').querySelector('b').textContent=t(`${current.extensionNotices} 项能力需要重新核对资料`,`${current.extensionNotices} sources need review`);
+  $('discoveries').querySelector('b').textContent=t(`${current.discoveries} 条媒体候选等待核对`,`${current.discoveries} media matches to review`);
+  $('inbox').querySelector('b').textContent=t(`${count} 份复核草稿等待审核`,`${count} drafts awaiting review`);
   $('waiting').querySelector('b').textContent=t(`${pending} 个任务正在等待你的决定`,`${pending} awaiting a decision`);
   $('capabilities').textContent=[
     writer || t('手工编辑','Manual editor'),
@@ -35,25 +34,38 @@ function render() {
     craft?'AutOS Craft':t('未接入任务引擎','Task engine not configured'),
     current.exports?t('目录已授权','Export grant active'):t('批量写入已关闭','Batch writes blocked')
   ].filter(Boolean).join('  /  ');
-  const options=[t('找回草稿','Open Studio'),t('核对预算','Check budget'),t('控制中心','Open controls')];
-  if (media?.scenes) options.push(t('树林里的视频说了什么','Find the forest scene'));
+  const options=[
+    [t('复盘星舟项目','Review Xingzhou'),'分析星舟项目进展'],
+    [t('打开工作画布','Open work board'),'工作画布'],
+    [t('持续意图','Open goals'),'持续意图'],
+    [t('找回草稿','Open Studio'),'找回草稿']
+  ];
+  if (!current.projects?.includes('星舟')) options.shift();
+  if (media?.scenes) options.push([t('树林里的视频说了什么','Find the forest scene'),'树林里的视频说了什么']);
+  for (const ext of (current.extensions||[]).filter(e=>e.status==='ready').slice(0,3))
+    options.push([ext.title,'运行能力：'+ext.command]);
   const menu=$('suggestions');
   if (menu.dataset.version===JSON.stringify(options)) return;
   menu.dataset.version=JSON.stringify(options);
-  menu.replaceChildren(...options.map(label=>{
+  menu.replaceChildren(...options.map(([label,command])=>{
     const button=document.createElement('button');
     button.textContent=label;
-    button.onclick=()=>openIntent(label==='Find the forest scene'?'树林里的视频说了什么':label);
+    if (command.startsWith('运行能力：')) {
+      button.className='extension-action';
+      button.title=command;
+    }
+    button.onclick=()=>openIntent(command);
     return button;
   }));
 }
 
 $('language').onclick=()=>{
   en=!en;
+  sessionStorage.setItem('autos-language',en?'en':'zh-CN');
   document.documentElement.lang=en?'en':'zh-CN';
   for (const [node,cn] of labels) node.textContent=t(cn,node.dataset.en);
   $('language').textContent=t('EN','中文');
-  $('intent').placeholder=t('搜索项目、找一个片段，或输入「找回草稿」','Search your workspace or type “Open Studio”');
+  $('intent').placeholder=t('输入目标，或按 Ctrl + K 查找操作','Describe a task, or press Ctrl + K to find an action');
   render();
 };
 document.querySelector('form').onsubmit=event=>{
@@ -73,10 +85,14 @@ async function sync() {
     current=null;
     document.body.classList.add('offline');
     $('status').textContent=t('连接中断，正在重试','Reconnecting');
-    $('resume').hidden=$('waiting').hidden=true;
+    $('resume').hidden=$('waiting').hidden=$('inbox').hidden=$('discoveries').hidden=true;
+    $('changed-extensions').hidden=true;
     $('summary').textContent=$('capabilities').textContent='';
+    $('suggestions').replaceChildren();
+    delete $('suggestions').dataset.version;
   } finally { loading=false; }
 }
+if (sessionStorage.getItem('autos-language')==='en') $('language').click();
 sync();
 setInterval(sync,4500);
 document.addEventListener('visibilitychange',sync);

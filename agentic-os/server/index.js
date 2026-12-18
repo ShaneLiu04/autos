@@ -12,6 +12,12 @@ import { MediaRuntime, streamMedia } from './media.js';
 import { createBrief } from './brief.js';
 import { Studio } from './studio.js';
 import { ControlCenter } from './control.js';
+import { WorkBoard } from './board.js';
+import { DecisionHistory } from './history.js';
+import { GoalRuntime } from './goals.js';
+import { Compute } from './compute.js';
+import { Activity } from './activity.js';
+import { Extensions } from './extensions.js';
 import { seedWorkspace } from './seed.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -71,7 +77,7 @@ async function readBody(req) {
   }
 }
 
-export function createAppServer({ workspaceDir, dataDir, llmOptions, demo, isolated = false, craft = false,
+export function createAppServer({ workspaceDir, dataDir, llmOptions, demo, isolated = false, craft = false, desktop=false,
   system = false, studio = false, media = studio || system, canvas = media || system, exportDir, webUrls, webFetch } = {}) {
   const demoMode = demo ?? (process.env.AGENTICOS_SEED_DEMO === '1' || process.argv.includes('--demo'));
   // Product startup never writes demo fixtures into a real workspace.
@@ -91,6 +97,20 @@ export function createAppServer({ workspaceDir, dataDir, llmOptions, demo, isola
   const control = space ? new ControlCenter(space,editor,{directory:exportDir,dataDir:data}) : null;
   const revisions = new Workspace(kernel,system?space:null);
   const tasks = craft ? new TaskQueue(revisions,data) : null;
+  const board=system?new WorkBoard(space,tasks):null;
+  const history=board?new DecisionHistory(board):null;
+  if (board) {
+    space.extensions=new Extensions(board);
+    space.goals=new GoalRuntime(board,history);
+    space.compute=new Compute();
+    if (space.media) space.media.compute=space.compute;
+    space.compute.reclaim=()=>{
+      const reclaimed=space.media?.reclaim();
+      if (!editor.writer.stats().busy) void editor.writer.clear();
+      return reclaimed;
+    };
+    space.activity=new Activity(board,Date.now,editor.writer);
+  }
   kernel.db
     .prepare("INSERT INTO meta(key,value) VALUES('demo_mode',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value")
     .run(demoMode ? '1' : '0');
@@ -155,7 +175,9 @@ export function createAppServer({ workspaceDir, dataDir, llmOptions, demo, isola
         const snapshot=await space.state();
         const allowed=new Set(revisions.files());
         const jobs=tasks?.list().filter(j=>allowed.has(j.file)) || [];
-        return sendJson(res,200,{ready:!!snapshot.version,craft:!!tasks,writer:editor.writer.name,
+        return sendJson(res,200,{ready:!!snapshot.version,craft:!!tasks,writer:editor.writer.name,goals:space.goals.snapshot(true),
+          discoveries:space.activity.pending().length,
+          projects:snapshot.projects,extensions:space.extensions.commands(),extensionNotices:space.extensions.notices(),
           indexed:snapshot.stats.indexed,media:snapshot.media,folders:snapshot.folders.length,
           pending:jobs.filter(j=>j.state==='waiting').length,drafts:editor.library().drafts.length,
           exports:control.exports.permission().granted,view:snapshot.surface?.title || null});
@@ -163,6 +185,39 @@ export function createAppServer({ workspaceDir, dataDir, llmOptions, demo, isola
       const travel=system && ['/api/tasks','/api/workspace'].includes(pathname);
       if (space && pathname.startsWith('/api/') && !travel) {
         try {
+          if (system && pathname==='/api/extensions') {
+            if (!['GET','POST'].includes(req.method)) return sendJson(res,405,{error:'Use GET or POST'});
+            return sendJson(res,200,await space.extensions.request(req.method==='POST'?(await readBody(req)??{}):undefined));
+          }
+          if (system && pathname==='/api/goals/summary' && req.method==='GET') {
+            const discoveries=space.activity.pending();
+            const notices=discoveries.filter(item=>item.notify).map(item=>item.id);
+            return sendJson(res,200,{...space.goals.snapshot(true),discoveries:discoveries.length,
+              discoverySignal:notices.length?crypto.createHash('sha256').update(notices.join(':')).digest('hex'):null});
+          }
+          if (system && pathname==='/api/activity') {
+            if (!['GET','POST'].includes(req.method)) return sendJson(res,405,{error:'Use GET or POST'});
+            const command=req.method==='POST'?(await readBody(req)??{}):undefined;
+            if (command?.action==='voice') {
+              space.compute.voice(command.id,command.active,command.task);
+              return sendJson(res,200,{ok:true});
+            }
+            return sendJson(res,200,await space.activity.request(command));
+          }
+          if (system && pathname==='/api/goals') {
+            if (!['GET','POST'].includes(req.method)) return sendJson(res,405,{error:'Use GET or POST'});
+            return sendJson(res,200,await space.goals.request(req.method==='POST'?(await readBody(req)??{}):undefined));
+          }
+          if (history && pathname==='/api/history') {
+            if (!['GET','POST'].includes(req.method)) return sendJson(res,405,{error:'Use GET or POST'});
+            const body=req.method==='POST'?(await readBody(req)??{}):undefined;
+            return sendJson(res,200,await history.request(body,Object.fromEntries(url.searchParams)));
+          }
+          if (board && pathname==='/api/board') {
+            if (req.method==='GET') return sendJson(res,200,await board.request());
+            if (req.method==='POST') return sendJson(res,200,await board.request(await readBody(req) ?? {}));
+            return sendJson(res,405,{error:'Use GET or POST'});
+          }
           if (pathname==='/api/control') {
             if (req.method==='GET') return sendJson(res,200,await control.state());
             if (req.method!=='POST') return sendJson(res,405,{error:'Use GET or POST'});
@@ -184,7 +239,9 @@ export function createAppServer({ workspaceDir, dataDir, llmOptions, demo, isola
                   if (!res.writableEnded) void editor.command({action:'cancel',requestId:command.requestId});
                 });
               }
-              return sendJson(res,200,await editor.command(command));
+              const run=()=>editor.command(command);
+              return sendJson(res,200,await (system && command.action==='propose'
+                ?space.compute.interactive('writing',run):run()));
             }
           }
           if (pathname==='/api/studio/export' && req.method==='POST') {
@@ -305,6 +362,11 @@ export function createAppServer({ workspaceDir, dataDir, llmOptions, demo, isola
       if (!abs.startsWith(PUBLIC_DIR)) return sendJson(res, 403, { error: 'forbidden' });
       if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) return sendJson(res, 404, { error: 'not found' });
       res.writeHead(200, { 'content-type': MIME[path.extname(abs).toLowerCase()] || 'application/octet-stream' });
+      if (system && abs.endsWith('.html')) {
+        const html=fs.readFileSync(abs,'utf8');
+        return res.end(html.replace(/<\/body>|<\/html>/i,
+          `<link rel="stylesheet" href="/dock.css"><script type="module" src="/dock.js${desktop?'?desktop':''}"></script>$&`));
+      }
       fs.createReadStream(abs).pipe(res);
       return;
     } catch (err) {
@@ -575,7 +637,7 @@ function launch(flags,portOverride) {
     exportDir=path.join(ROOT,'build','sample-exports');
     fs.mkdirSync(exportDir,{recursive:true,mode:0o700});
   }
-  const controls={system,exportDir,
+  const controls={system,exportDir,desktop:process.env.AUTOS_SESSION_MODE==='system',
     webUrls:canvas && process.env.AUTOS_WEB_URLS?JSON.parse(process.env.AUTOS_WEB_URLS):[]};
   const { server, kernel } = createAppServer(examples ? {
     ...controls,

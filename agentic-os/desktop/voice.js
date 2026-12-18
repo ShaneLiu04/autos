@@ -7,6 +7,8 @@ import {fileURLToPath} from 'node:url';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const python=process.env.AUTOS_PYTHON || path.join(root,'..','.venv',process.platform==='win32'?'Scripts/python.exe':'bin/python');
 const model=process.env.AUTOS_ASR_DIR || path.join(root,'build/media/asr');
+const validClip=bytes=>bytes instanceof Uint8Array && bytes.length<=1048576 &&
+  [26,69,223,163].every((b,i)=>bytes[i]===b);
 export function voiceReady() {
   return existsSync(python) && ['model.bin','config.json','tokenizer.json','vocabulary.txt'].every(f=>existsSync(path.join(model,f)));
 }
@@ -53,16 +55,32 @@ export class VoiceSession {
     return true;
   }
   cancel() {
+    this.#turn?.preview?.abort();
     this.#turn?.controller.abort();
     this.#turn=null;
+  }
+  async preview(id,bytes) {
+    const turn=this.#turn;
+    if (!turn || id!==turn.id || turn.phase!=='recording' || turn.preview || !validClip(bytes)) return '';
+    const now=this.#clock();
+    if (now-turn.start>20000 || now-(turn.last??turn.start)<2000) return '';
+    turn.last=now;
+    const preview=turn.preview=new AbortController();
+    try {
+      const text=await this.#recognize(bytes,preview.signal);
+      return !preview.signal.aborted && this.#turn===turn && turn.phase==='recording'?text.trim().slice(0,128):'';
+    } catch {
+      // An incomplete WebM prefix can be undecodable. Always allow final recognition.
+      return '';
+    } finally {turn.preview=null;}
   }
   async finish(id,bytes) {
     const turn=this.#turn;
     if (!turn || id!==turn.id || turn.phase!=='recording') throw new Error('录音已失效');
     turn.phase='transcribing';
+    turn.preview?.abort();
     try {
-      if (this.#clock()-turn.start>22000 || !(bytes instanceof Uint8Array) || bytes.length>1048576 ||
-          ![26,69,223,163].every((b,i)=>bytes[i]===b)) throw new Error('录音无效或已超时');
+      if (this.#clock()-turn.start>22000 || !validClip(bytes)) throw new Error('录音无效或已超时');
       const {signal}=turn.controller;
       const text=(await this.#recognize(bytes,signal)).trim();
       signal.throwIfAborted();

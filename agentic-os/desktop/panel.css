@@ -9,14 +9,16 @@ b,small,p,#detail {color:#576e86;font-size:14px;font-weight:400}
 button {cursor:pointer;background:transparent;border:0;color:#345570;font:inherit;padding:6px;-webkit-app-region:no-drag}
 button:hover {color:#035add}
 #back,small {margin-left:auto}
+#goals {background:#deebff;color:#1c57ab;padding:6px 10px;border-radius:9px}
+#goals.pending {background:#ffebce;color:#904420}
 kbd {font:13px "Segoe UI";color:#365b89;background:#e3ebf7;border-radius:6px;padding:3px 8px}
 form {background:white;border:1px solid #84ace4;padding:10px 12px 10px 19px;border-radius:16px;box-shadow:0 6px 18px #21467a0e}
 input {flex:1;font:20px "Microsoft YaHei";border:none;outline:none;color:#14395c}
 form button {background:#195fda;color:white;border-radius:10px;padding:10px 20px}
 form button:hover {background:#104ebd;color:white}
 #mic {background:#e5f3f0;color:#12645d;touch-action:none;user-select:none}
-#mic[aria-pressed=true] {background:#ac4214;color:white}
-#voice-status {position:absolute;right:28px;top:52px;background:#f3f7fc;color:#174477;font-size:13px;pointer-events:none}
+#mic[aria-pressed=true] {background:linear-gradient(90deg,#09705f var(--volume,0%),#ac4214 var(--volume,0%));color:white}
+#voice-status {position:absolute;right:28px;top:52px;background:#f3f7fc;color:#174477;font-size:13px;pointer-events:none;max-width:780px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 nav {height:66px;white-space:nowrap;gap:8px}
 #pick,#forget,#pair,#selection {font-size:14px;color:#1c57ab}
 #pair {background:#deebff;border-radius:8px;padding:8px 10px}
@@ -34,6 +36,8 @@ dialog footer {display:flex;align-items:center;gap:12px;margin-top:18px}
 #accept {background:#195fda;color:white;padding:10px 16px;border-radius:9px}
 section {align-items:stretch;height:280px;gap:20px}
 aside {width:227px}
+aside img {display:block;width:100%;height:100%;object-fit:contain;background:#102435;border-radius:14px}
+#picture {color:#09705f;font-size:14px}
 aside button {text-align:left;width:100%;background:white;padding:15px 12px;border:1px solid #d8e2ef;border-radius:12px;margin-bottom:10px}
 aside kbd {float:right;font-size:12px}
 aside .active {background:#e3edff;border-color:#8ab6fb;color:#124caa}

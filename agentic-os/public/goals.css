@@ -1,0 +1,66 @@
+body {background:radial-gradient(ellipse at 66% 8%,#163756,transparent 64%),#07111e;padding-bottom:30px}
+header {min-height:54px}
+.row {display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>:first-child {margin-right:auto}
+.title {margin:20px 0 14px}
+h1 {font-size:31px;margin:3px 0}
+h2 {font-size:20px;margin:5px 0 14px}
+h3 {font-size:16px}
+p,label,time,#status {color:var(--dim);font-size:14px}
+button,input,select {font:inherit;border:1px solid var(--edge);border-radius:10px;background:#0a1c30;color:inherit;padding:9px 14px}
+button:hover {border-color:var(--accent);color:var(--accent)}
+button.primary {background:var(--accent);color:#062d31;font-weight:650}
+button:disabled {opacity:.45;cursor:default}
+button:focus-visible {outline-offset:1px}
+#command {width:100%;margin:0 0 16px;gap:8px;border-radius:15px;padding:8px}
+#intent {border:none;background:transparent;font-size:17px}
+#manual {background:transparent;color:var(--dim);font-weight:400}
+#message:not(:empty) {margin:12px 0;color:#ffc399}
+.columns {display:grid;grid-template-columns:300px minmax(0,1fr);gap:17px}
+aside,section,dialog {border:1px solid var(--edge);background:linear-gradient(135deg,#112b45,#0c1d31);border-radius:19px;padding:20px;overflow-wrap:anywhere;min-width:0}
+aside {align-self:start}
+#goals {display:grid;gap:12px;max-height:61vh;overflow:auto}
+#goals button {width:100%;text-align:left;min-width:0;overflow-wrap:anywhere}
+#goals button[aria-pressed=true] {border-color:#69e8cfaa;background:#153f47}
+#goals b {display:block;margin:6px 0}
+#goals span {font-size:13px;color:var(--dim)}
+.warning {color:#ffc19d}
+.pill {border-radius:20px;background:#081c2d;padding:6px 12px;font-size:13px}
+.signals {display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.signals div,pre,.memory {padding:14px 16px;background:#081d30;border-radius:12px}
+.signals strong {display:block;font-size:26px;color:var(--accent)}
+.signals strong.warning {color:#ffb28b}
+.signals span {font-size:13px;color:var(--dim)}
+pre {white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.7 "Segoe UI","Microsoft YaHei",sans-serif;margin:10px 0}
+#report {border-left:3px solid var(--accent);background:#0b2c38}
+#detail>.row button {font-size:14px;padding:7px 12px}
+#detail a,.memory b {color:var(--accent)}
+#detail h2 {margin:0}
+.lineage {display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:14px;color:#a2dfd2;margin:10px 0}
+.lineage:empty {display:none}
+details {margin-top:16px;border-top:1px solid var(--edge);padding-top:12px;color:var(--dim);font-size:14px}
+summary {cursor:pointer}
+.memory {margin:10px 0}
+.memory button {padding:4px 10px}
+dialog {width:min(600px,94vw);color:inherit;max-height:94vh}
+dialog::backdrop {background:#020c18ce}
+dialog input:not([type=checkbox]),select {width:100%;display:block;margin:4px 0;color:#edf5ff;min-width:0}
+dialog label {display:block;margin:8px 0}
+dialog input[type=checkbox] {accent-color:var(--accent)}
+dialog .row {margin-top:16px}
+.grid {display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+#baseline {color:var(--accent);margin:6px 0}
+@media(max-width:810px) {
+ .columns {grid-template-columns:minmax(0,1fr)}
+ button {font-size:13px;padding:7px 9px}
+ .title>:first-child {width:100%}
+ #command {flex-wrap:wrap}
+ #intent {flex-basis:100%}
+ aside,section {padding:14px}
+ #goals {max-height:25vh}
+ .signals {gap:5px}
+ .signals div {padding:9px 8px;min-width:0}
+ .signals strong {font-size:19px}
+ .signals span {font-size:12px}
+ header {font-size:13px}
+}

@@ -1,12 +1,15 @@
 import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
+import {once} from 'node:events';
 import {fileURLToPath} from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const python=process.env.AUTOS_PYTHON || path.join(root,'..','.venv',process.platform==='win32'?'Scripts/python.exe':'bin/python');
 const script=path.join(root,'media/worker.py');
+const models=process.env.AUTOS_MEDIA_ROOT||path.join(root,'build/media');
 const weights=['vision/onnx/model_quantized.onnx','vision/onnx/text.onnx','vision/onnx/image.onnx',
   'vision/tokenizer.json','vision/preprocessor_config.json',
   'asr/model.bin','asr/config.json','asr/tokenizer.json','asr/vocabulary.txt'];
@@ -16,11 +19,16 @@ export const kindOf=ext=>Object.hasOwn(mime,ext)?mime[ext].split('/')[0]:null;
 
 // Single flight per process. A decoder never holds up a foreground text embedding.
 class Process {
-  run(request) {
+  constructor(background=false) {this.background=background;}
+  run(request,checkpoint) {
     if (this.pending) return Promise.reject(new Error('媒体执行器忙'));
     clearTimeout(this.idle);
     if (!this.child) {
       const child=spawn(python,['-u',script],{stdio:['pipe','pipe','inherit'],windowsHide:true});
+      if (this.background && child.pid) {
+        try {os.setPriority(child.pid,os.constants.priority.PRIORITY_BELOW_NORMAL);}
+        catch { /* OS may decline priority changes; cooperative gating remains active. */ }
+      }
       this.child=child;
       const fail=()=>{if (this.child===child) this.close();};
       child.once('error',fail);
@@ -30,6 +38,14 @@ class Process {
         if (child!==this.child || !this.pending) return;
         try {
           const message=JSON.parse(line);
+          if (message.checkpoint && this.pending.checkpoint) {
+            const job=this.pending;
+            job.checkpoint().then(()=>{
+              if (this.child===child && this.pending===job) child.stdin.write('continue\n');
+            },fail);
+            return;
+          }
+          if (message.usage) this.usage=message.usage;
           clearTimeout(this.timeout);
           if (message.error) this.pending.reject(new Error(message.error));
           else this.pending.resolve(message.result);
@@ -39,15 +55,21 @@ class Process {
       });
     }
     return new Promise((resolve,reject)=>{
-      this.pending={resolve,reject};
+      this.pending={resolve,reject,checkpoint};
       this.timeout=setTimeout(()=>this.close(),request.op==='index'?300_000:25_000);
-      this.child.stdin.write(JSON.stringify(request)+'\n');
+      this.child.stdin.write(JSON.stringify({...request,cooperate:!!checkpoint})+'\n');
     });
   }
-  close() {
+  async release() {
+    if (!this.child || this.pending) return;
+    const done=once(this.child,'close');
+    this.close();
+    await done;
+  }
+  close(reason=new Error('本地媒体执行器退出或超时')) {
     clearTimeout(this.timeout);
     clearTimeout(this.idle);
-    this.pending?.reject(new Error('本地媒体执行器退出或超时'));
+    this.pending?.reject(reason);
     this.pending=null;
     this.child?.kill();
     this.child=null;
@@ -55,17 +77,52 @@ class Process {
 }
 
 export class MediaRuntime {
-  background=new Process();
+  background=new Process(true);
   foreground=new Process();
   get version() {
-    return ['cnclip-whisper-v1',process.env.AUTOS_ASR_LANGUAGE||'zh',...weights.map(name=>{
-      const s=fs.statSync(path.join(root,'build/media',name),{throwIfNoEntry:false});
+    return ['cnclip-whisper-v1',process.env.AUTOS_ASR_LANGUAGE||'zh',process.env.AUTOS_VISION_DEVICE||'cpu',...weights.map(name=>{
+      const s=fs.statSync(path.join(models,name),{throwIfNoEntry:false});
       return s?`${s.size}-${s.mtimeMs}`:'missing';
     })].join(':');
   }
-  index(file,kind) { return this.background.run({op:'index',path:file,kind}); }
+  async index(file,kind,background=false) {
+    const gate=background&&this.compute?()=>this.compute.checkpoint():null;
+    const separateSpeech=kind==='video' && !!gate && this.compute.free()<3072*1048576;
+    const result=await this.background.run({op:'index',path:file,kind,separateSpeech},gate);
+    if (result.needsSpeech) {
+      this.compute.event('index','split');
+      await this.background.release();
+      await gate();
+      if (!this.compute.canStart()) throw Object.assign(new Error('语音阶段已延后'),{code:'MEDIA_YIELD'});
+      const audio=await this.background.run({op:'index',path:file,kind:'audio'},gate);
+      await this.background.release();
+      result.speech=audio.speech;
+      result.warnings.push(...audio.warnings);
+      delete result.needsSpeech;
+    }
+    return result;
+  }
+  encodeBackground(text) {
+    return this.background.run({op:'query',text},this.compute?()=>this.compute.checkpoint():null);
+  }
   subtitles(text) { return this.background.run({op:'subtitles',text}); }
-  endBatch() { if (!this.background.pending) this.background.close(); }
+  endBatch() { if (!this.compute && !this.background.pending) this.background.close(); }
+  reclaim() {
+    const busy=!!this.background.child;
+    this.releaseIdle();
+    if (this.background.pending?.checkpoint)
+      this.background.close(Object.assign(new Error('后台模型为前台释放资源'),{code:'MEDIA_YIELD'}));
+    return busy&&!this.background.child;
+  }
+  releaseIdle() {
+    if (!this.background.pending) this.background.close();
+    if (!this.foreground.pending) {this.foreground.close();this.last=null;}
+  }
+  status() {
+    const describe=proc=>({state:proc.pending?'running':proc.child?'resident':'released',usage:proc.usage||null});
+    return {vision:fs.existsSync(path.join(models,weights[0])),asr:fs.existsSync(path.join(models,'asr/model.bin')),
+      foreground:describe(this.foreground),background:describe(this.background)};
+  }
   async encode(text) {
     const key=this.version+text;
     if (this.last?.key===key) return this.last.vector;

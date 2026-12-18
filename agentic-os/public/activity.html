@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>主动发现 · AutOS</title>
+<link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/activity.css">
+<script type="module" src="/activity.js"></script>
+<header>
+  <a class="brand" href="/">AutOS</a>
+  <a href="/board.html">工作画布</a>
+  <a href="/goals.html">持续意图</a>
+  <a href="/canvas.html#sources">授权来源</a>
+</header>
+<main>
+  <div class="line">
+    <div><small>ACTIVITY  /  LOCAL</small><h1>主动发现</h1></div>
+    <span id="status">正在连接本机服务</span>
+    <button id="resources">算力与模型</button>
+    <button id="new" class="primary" disabled>＋ 订阅画面</button>
+  </div>
+  <div id="engine">
+    <div><small>前台优先</small><b id="front"></b></div>
+    <div><small>后台理解</small><b id="back"></b></div>
+    <div><small>调度记录</small><b id="yields"></b></div>
+    <div><small>本地执行</small><b id="device"></b></div>
+  </div>
+  <p id="message" role="alert"></p>
+  <div class="columns">
+    <aside><h2>我的订阅</h2><div id="rules"></div></aside>
+    <section>
+      <div class="line"><h2 id="heading">待核对的发现</h2><button id="refresh">刷新</button></div>
+      <div id="matches"></div>
+    </section>
+  </div>
+</main>
+<dialog id="setup">
+  <small>NEW WATCH  /  本地授权</small>
+  <h2>新素材出现时，帮我找这幅画面</h2>
+  <label>画面描述<input id="query" maxlength="80" placeholder="例如：绿色树林里的小路" autocomplete="off"></label>
+  <label>只匹配此目录的新增或更新图片、视频<select id="folder"></select></label>
+  <label>要一起带到画布的文档<select id="anchor"></select></label>
+  <label><input type="checkbox" id="notify"> 启用不含原文的桌面提醒</label>
+  <p>有效期 7 天，不含子目录。订阅仅筛选工作区已授权的本地索引，不扩大读取范围。每份素材最多推荐一个片段，批准前不会写入画布。</p>
+  <div class="line"><button id="cancel">取消</button><button id="start" class="primary">确认订阅</button></div>
+</dialog>
+<dialog id="monitor">
+  <div class="line"><h2>算力与模型</h2><button id="close">关闭</button></div>
+  <div id="usage"></div>
+  <div class="line"><button id="defer"></button><button id="release">释放空闲模型</button></div>
+  <p>延后仅影响新媒体任务。后台推理在批次间让行，低内存时可回收并重试当前文件。CPU 时间不等于墙钟耗时。</p>
+  <div id="events"></div>
+</dialog>
+</html>

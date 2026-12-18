@@ -7,6 +7,9 @@ import {interpret, terms, planFor, assemble, layout} from './surface-plan.js';
 import {kindOf,mime,mediaIntent,matchMedia,mediaTimeline,cuesFor} from './media.js';
 import {WorkspaceMemory} from './memory.js';
 import {WebSources} from './web-sources.js';
+import {installGoals,pruneGoals} from './goals.js';
+import {installActivity} from './activity.js';
+import {installExtensions} from './extensions.js';
 
 const formats = {md:'Markdown',markdown:'Markdown',txt:'文本',csv:'数据表',tsv:'数据表',
   jsonl:'知识库导出',html:'网页快照',vtt:'字幕',srt:'字幕',pdf:'PDF',docx:'Word',xlsx:'Excel'};
@@ -46,7 +49,22 @@ export class Canvas {
       CREATE TABLE IF NOT EXISTS canvas_views(root TEXT PRIMARY KEY, plan TEXT);
       CREATE TABLE IF NOT EXISTS canvas_folders(id TEXT PRIMARY KEY, root TEXT, plan TEXT);
       CREATE TABLE IF NOT EXISTS canvas_clips(key TEXT PRIMARY KEY,root TEXT,id TEXT,ref TEXT);
+      CREATE TABLE IF NOT EXISTS autos_history(
+        id TEXT PRIMARY KEY, root TEXT NOT NULL, created INTEGER NOT NULL,
+        parent TEXT, evidence TEXT NOT NULL, board TEXT, decision TEXT NOT NULL);
+      CREATE INDEX IF NOT EXISTS history_by_root ON autos_history(root,created);
+      CREATE TABLE IF NOT EXISTS autos_history_sources(
+        checkpoint TEXT NOT NULL, source TEXT NOT NULL, PRIMARY KEY(checkpoint,source));
+      CREATE INDEX IF NOT EXISTS history_by_source ON autos_history_sources(source);
+      CREATE TRIGGER IF NOT EXISTS history_cleanup AFTER DELETE ON autos_history
+        BEGIN DELETE FROM autos_history_sources WHERE checkpoint=OLD.id; END;
+      CREATE TRIGGER IF NOT EXISTS history_withdraw AFTER INSERT ON canvas_denied
+        BEGIN DELETE FROM autos_history WHERE id IN
+          (SELECT checkpoint FROM autos_history_sources WHERE source=NEW.id); END;
     `);
+    installGoals(this.db);
+    installActivity(this.db);
+    installExtensions(this.db);
     this.plan = JSON.parse(this.db.prepare('SELECT plan FROM canvas_views WHERE root=?').get(this.root)?.plan || 'null');
     this.surface = null;
     this.engine = '本地规则';
@@ -71,6 +89,7 @@ export class Canvas {
     this.turn?.abort();
     clearInterval(this.timer);
     this.closed = true;
+    this.compute?.close();
     this.bridge.close();
     this.web.close();
     this.media?.close();
@@ -105,6 +124,7 @@ export class Canvas {
 
   discover() {
     const found = new Map();
+    const directories=new Set();
     const denied = new Set(this.db.prepare('SELECT id FROM canvas_denied').all().map(x=>x.id));
     const blocked = new Set(this.db.prepare('SELECT pathHash FROM canvas_exclusions WHERE root=?').all(this.root).map(x=>x.pathHash));
     const pending=[this.content.workspaceDir];
@@ -113,6 +133,7 @@ export class Canvas {
       let children;
       try { children=fs.readdirSync(folder,{withFileTypes:true}); }
       catch { continue; } // A directory that lost access must not retain its old references.
+      directories.add(this.content.toRel(folder)||'.');
       for (const child of children) {
         if (child.name.startsWith('.') || child.isSymbolicLink()) continue;
         const abs=path.join(folder,child.name);
@@ -133,6 +154,7 @@ export class Canvas {
         } catch { /* Unsupported, private, removed or outside the root. */ }
       }
     }
+    this.directories=directories;
     return found;
   }
 
@@ -159,7 +181,7 @@ export class Canvas {
     return digest.digest('hex');
   }
 
-  async index(item,model) {
+  async index(item,model,background=false) {
     const {name,id,ext} = item;
     const data = item.mediaKind ? null : await fs.promises.readFile(this.content.resolveSafe(name));
     check(item.allowed && this.inspect(name).stamp===item.stamp,'文件发生变化');
@@ -180,10 +202,13 @@ export class Canvas {
         if (!doc.media) doc.facts=interpret(ext==='html'?doc.text.replace(/<[^>]*>/g,' '):doc.text,name);
       }
     } else if (item.mediaKind) {
+      if (background && this.compute && !this.compute.canStart()) return false;
       check(item.allowed && this.inspect(name).stamp===item.stamp,'文件发生变化');
       let media;
-      try { media=await this.media.index(this.content.resolveSafe(name),item.mediaKind); }
-      catch {
+      const run=()=>this.media.index(this.content.resolveSafe(name),item.mediaKind,background);
+      try { media=background&&this.compute?await this.compute.background('index',run):await run(); }
+      catch (error) {
+        if (error.code==='MEDIA_YIELD') return false;
         media={kind:item.mediaKind,duration:0,scenes:[],speech:[],warnings:['仅文件名 · 请核对本地模型与媒体格式']};
       }
       doc={name,id,hash:digest,media,facts:[],text:'',summary:''};
@@ -212,6 +237,8 @@ export class Canvas {
         if (!reuse) this.purge(id);
         else this.db.prepare('DELETE FROM canvas_terms WHERE id=?').run(id);
         this.db.prepare('INSERT OR REPLACE INTO canvas_docs VALUES(?,?,?,?,?)').run(id,this.root,digest,model,JSON.stringify(doc));
+        this.db.prepare('UPDATE autos_extensions SET binding=NULL,pinned=0,digest=NULL WHERE root=? AND source=? AND digest<>?')
+          .run(this.root,id,digest);
         if (!doc.media) this.db.prepare('INSERT INTO canvas_terms VALUES(?,?)').run(id,`${name}\n${doc.summary}\n${doc.text}`);
         this.db.exec('COMMIT');
       } catch (err) { this.db.exec('ROLLBACK'); throw err; }
@@ -222,12 +249,29 @@ export class Canvas {
 
   // Parsing/embedding never owns the foreground command queue. Publish only complete snapshots.
   scan() {
-    this.scanning ??= this.sync().finally(()=>{this.scanning=null;});
+    this.scanning ??= this.sync().then(async()=>{
+      if (!this.closed) this.goals?.tick();
+      if (!this.closed) await this.activity?.tick();
+    }).finally(()=>{this.scanning=null;});
     return this.scanning;
   }
 
   async sync() {
     const found = this.discover();
+    pruneGoals(this.db,this.root,found);
+    for (const {source} of this.db.prepare('SELECT DISTINCT source FROM autos_extensions WHERE root=? AND source IS NOT NULL').all(this.root)) {
+      if (!found.get(source)?.allowed) this.db.prepare(
+        'UPDATE autos_extensions SET source=NULL,digest=NULL,binding=NULL,pinned=0 WHERE root=? AND source=?'
+      ).run(this.root,source);
+    }
+    // Content refresh also calls purge(); only actual loss of the source invalidates history.
+    const dependencies=this.db.prepare(`SELECT DISTINCT source FROM autos_history_sources s
+      JOIN autos_history h ON h.id=s.checkpoint WHERE h.root=?`).all(this.root);
+    for (const {source} of dependencies) {
+      if (!this.media && this.db.prepare("SELECT 1 FROM canvas_docs WHERE id=? AND model LIKE 'a05:%'").get(source)) continue;
+      if (!found.get(source)?.allowed) this.db.prepare(`DELETE FROM autos_history WHERE root=? AND id IN
+        (SELECT checkpoint FROM autos_history_sources WHERE source=?)`).run(this.root,source);
+    }
     const day = this.clock().toISOString().slice(0,10);
     let dirty = !this.version || this.day!==day;
     this.day=day;
@@ -253,6 +297,10 @@ export class Canvas {
       }
       const old = this.docs.get(item.id);
       if (old?.stamp===item.stamp && old.model===model && old.name===item.name) continue;
+      if (item.mediaKind && this.compute && !this.compute.canStart()) {
+        if (old) {this.docs.delete(item.id);dirty=true;}
+        continue;
+      }
       if (old) {
         this.docs.delete(item.id);
       }
@@ -263,7 +311,7 @@ export class Canvas {
         await new Promise(resolve=>setImmediate(resolve));
       }
       try {
-        if (await this.index(item,model)) changed++;
+        if (await this.index(item,model,true)) changed++;
         this.failed.delete(item.id);
       } catch {
         if (this.closed) return;
@@ -429,7 +477,8 @@ export class Canvas {
     if (body.action==='ask') {
       if (typeof body.intent!=='string' || !body.intent.trim() || body.intent.length>240)
         return Promise.reject(new WorkspaceError('请输入明确的意图'));
-      return this.ask(body.intent.trim());
+      const run=()=>this.ask(body.intent.trim());
+      return this.compute?this.compute.interactive('query',run):run();
     }
     return this.serial(async ()=>{
       const {action,id,allowed} = body;
@@ -459,12 +508,7 @@ export class Canvas {
         const item=this.surface?.sections.find(s=>s.type==='media')?.items.find(x=>
           x.id===id && x.hash===body.hash && x.start===body.start && x.end===body.end && x.basis===body.basis);
         check(item,'请重新选择有效的画布片段');
-        this.mediaFile(item);
-        const key=hash([id,item.hash,item.start,item.end,item.basis].join('/'));
-        check(this.clips().length<8 || this.clips().some(x=>x.key===key),'最多引用 8 个片段');
-        const {start,end,basis}=item;
-        const ref={start,end,basis,hash:item.hash,subtitle:basis==='subtitle'?item.speech[0].id:null};
-        this.db.prepare('INSERT OR IGNORE INTO canvas_clips VALUES(?,?,?,?)').run(key,this.root,id,JSON.stringify(ref));
+        this.citeMedia(item);
       } else if (action==='uncite') {
         check(typeof body.key==='string','无效引用');
         this.db.prepare('DELETE FROM canvas_clips WHERE root=? AND key=?').run(this.root,body.key);
@@ -497,6 +541,17 @@ export class Canvas {
       await this.compose();
       return this.snapshot();
     });
+  }
+
+  citeMedia(item) {
+    this.mediaFile(item);
+    const {id,start,end,basis}=item;
+    const key=hash([id,item.hash,start,end,basis].join('/'));
+    const clips=this.clips();
+    check(clips.length<8 || clips.some(x=>x.key===key),'最多引用 8 个片段');
+    const ref={start,end,basis,hash:item.hash,subtitle:basis==='subtitle'?item.speech[0].id:null};
+    this.db.prepare('INSERT OR IGNORE INTO canvas_clips VALUES(?,?,?,?)').run(key,this.root,id,JSON.stringify(ref));
+    return key;
   }
 
   mediaFile({id,hash:digest}) {

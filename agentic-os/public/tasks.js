@@ -7,6 +7,8 @@ const labels = {
 const stages = ['queued','planning','waiting','approved','running','completed'];
 const money = n => '¥'+n.toLocaleString('en-US');
 let view, selected, last, polling = false, sending = false, key = crypto.randomUUID();
+const linkedJob=new URLSearchParams(location.hash.slice(1)).get('job');
+if (linkedJob) selected=linkedJob;
 const approval = $('#approval');
 let profile='matrix';
 let pending, generation = 0;
@@ -70,10 +72,10 @@ function render(jobs) {
   const list = $('#jobs'), detail = $('#detail');
   list.replaceChildren();
   detail.replaceChildren();
-  const job = jobs.find(j=>j.id===selected) || jobs[0];
+  const job = jobs.find(j=>j.id===selected) || (linkedJob && selected===linkedJob?null:jobs[0]);
   if (pending && (job?.state!=='waiting' || job.id!==pending.id ||
       job.craftId!==pending.craftId || job.planRef!==pending.planRef)) dismiss();
-  if (!job) {
+  if (!job && !linkedJob) {
     detail.append(el('h2','让本地服务接手预算核对'),
       el('p','提交后可关闭窗口。重新打开任务中心，核对计划并决定是否执行。'),
       el('p','每次审批仅授权一个修订的项目名、金额和上限，不发送原文。'));
@@ -88,6 +90,10 @@ function render(jobs) {
     pick.setAttribute('aria-pressed',String(j===job));
     pick.append(el('span',`${labels[j.state]}　#${j.id.slice(0,8)}`));
     list.append(pick);
+  }
+  if (!job) {
+    detail.append(el('h2','此任务当前不可用'),el('p','请检查来源授权，或从队列中选择其他任务。'));
+    return;
   }
   const heading = el('div','');
   heading.className = 'heading';

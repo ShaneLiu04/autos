@@ -13,10 +13,41 @@ function attachDictation(api,field) {
   }
   function stop(turn) {
     clearTimeout(turn.timer);
+    cancelAnimationFrame(turn.animation);
+    turn.audio?.close().catch(()=>{});
+    mic.style.removeProperty('--volume');
     if (turn.recorder?.state==='recording') turn.recorder.stop();
     turn.stream?.getTracks().forEach(track=>track.stop());
     mic.setAttribute('aria-pressed','false');
     mic.textContent='按住说话 F8';
+  }
+  function meter(turn) {
+    try {
+      const audio=turn.audio=new AudioContext();
+      const analyser=audio.createAnalyser();
+      analyser.fftSize=256;
+      audio.createMediaStreamSource(turn.stream).connect(analyser);
+      const samples=new Float32Array(256);
+      const draw=()=>{
+        if (active!==turn || turn.released) return;
+        analyser.getFloatTimeDomainData(samples);
+        const rms=Math.sqrt(samples.reduce((total,x)=>total+x*x,0)/samples.length);
+        mic.style.setProperty('--volume',`${Math.min(100,Math.round(700*rms))}%`);
+        turn.animation=requestAnimationFrame(draw);
+      };
+      draw();
+    } catch { /* Recording does not depend on the level meter. */ }
+  }
+  async function partial(turn) {
+    if (turn.busy || turn.released || !api.previewVoice || performance.now()-turn.started<2100) return;
+    turn.busy=true;
+    try {
+      const bytes=new Uint8Array(await new Blob(turn.parts).arrayBuffer());
+      if (active!==turn || turn.released) return;
+      const result=await api.previewVoice(turn.id,bytes);
+      if (result.value && active===turn && !turn.released)
+        message(`听写预览 · ${result.value}　/　仍在录音`);
+    } finally {turn.busy=false;}
   }
   function cancel(reason='') {
     const turn=active;
@@ -37,6 +68,7 @@ function attachDictation(api,field) {
       if (error) return cancel(error);
       active=null;
       field.value=value;
+      field.dispatchEvent(new Event('input',{bubbles:true}));
       field.focus();
       field.select();
       message('转写完成 · 请核对或修改后按回车执行');
@@ -67,12 +99,19 @@ function attachDictation(api,field) {
       if (active!==turn) return stream.getTracks().forEach(track=>track.stop());
       turn.stream=stream;
       const recorder=turn.recorder=new MediaRecorder(stream,{mimeType:'audio/webm;codecs=opus',audioBitsPerSecond:32000});
-      recorder.ondataavailable=e=>{if (active===turn) turn.parts.push(e.data);};
+      recorder.ondataavailable=e=>{
+        if (active===turn) {
+          turn.parts.push(e.data);
+          void partial(turn).catch(()=>{});
+        }
+      };
       recorder.onstop=()=>transcribe(turn);
       recorder.onerror=()=>{if (active===turn) cancel('录音失败');};
       stream.getAudioTracks()[0].onended=()=>{if (active===turn && !turn.released) cancel('麦克风已断开');};
-      recorder.start();
+      if (api.previewVoice) recorder.start(800);
+      else recorder.start();
       turn.started=performance.now();
+      meter(turn);
       clearTimeout(turn.timer);
       turn.timer=setTimeout(()=>release(key),15000);
       mic.setAttribute('aria-pressed','true');

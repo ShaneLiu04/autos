@@ -8,6 +8,10 @@ from functools import lru_cache
 from itertools import chain
 from pathlib import Path
 
+# Apply before faster-whisper imports CTranslate2 (including via its VAD).
+# The Windows MKL path can reserve hundreds of MiB for a small INT8 model.
+if os.name == "nt":
+    os.environ.setdefault("CT2_USE_MKL", "0")
 
 _RATE = 16000
 
@@ -124,7 +128,7 @@ def _cues(segment, duration):
         first = i + 1
 
 
-def transcribe(path: str, model_dir: str, max_seconds: float) -> list[dict]:
+def transcribe(path: str, model_dir: str, max_seconds: float, checkpoint=None) -> list[dict]:
     """Recognize up to one hour. Invalid media returns []; model errors propagate."""
     if not math.isfinite(max_seconds) or max_seconds <= 0 or not path:
         return []
@@ -141,10 +145,10 @@ def transcribe(path: str, model_dir: str, max_seconds: float) -> list[dict]:
             audio = _decode(source, min(max_seconds, 3600))
     except (av.FFmpegError, OSError, ValueError):
         return []
-    return recognize_audio(audio, model_dir, max_seconds)
+    return recognize_audio(audio, model_dir, max_seconds, checkpoint)
 
 
-def recognize_audio(audio, model_dir, max_seconds):
+def recognize_audio(audio, model_dir, max_seconds, checkpoint=None):
     """Shared offline VAD and inference for decoded 16 kHz mono samples."""
     if not len(audio) or max(audio.max(), -audio.min()) < 0.001:
         return []
@@ -157,12 +161,25 @@ def recognize_audio(audio, model_dir, max_seconds):
                                   max_speech_duration_s=25)
     result = []
     for span in spans:
+        if checkpoint:
+            checkpoint()
         clip = audio[span["start"]:span["end"]]
-        segments, _ = _model(Path(model_dir)).transcribe(
-            clip, language=None if language == "auto" else language,
-            word_timestamps=True, condition_on_previous_text=False,
-            temperature=0, beam_size=3,
-        )
+        # Whisper yields lazily. Commit only complete spans so a failed alignment
+        # cannot leave duplicated partial words in the fallback transcript.
+        for beam in (3, 1):
+            try:
+                stream, _ = _model(Path(model_dir)).transcribe(
+                    clip, language=None if language == "auto" else language,
+                    word_timestamps=beam > 1, condition_on_previous_text=False,
+                    temperature=0, beam_size=beam,
+                )
+                segments = list(stream)
+                break
+            except MemoryError:
+                if beam == 1:
+                    raise
+                if checkpoint:
+                    checkpoint()
         for segment in segments:
             for cue in _cues(segment, len(clip) / _RATE):
                 offset = span["start"] / _RATE

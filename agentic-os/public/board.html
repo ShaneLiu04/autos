@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工作画布 · AutOS</title>
+<link rel="stylesheet" href="/home.css">
+<link rel="stylesheet" href="/board.css">
+<script type="module" src="/board.js"></script>
+<header>
+  <a class="brand" href="/">AutOS</a>
+  <a href="/canvas.html">查找资料</a>
+  <a href="/history.html">证据与时间</a>
+  <a href="/studio.html">创作室</a>
+  <a href="/control.html">授权管理</a>
+</header>
+<main>
+  <div class="toolbar">
+    <div><small>LIVE WORKSPACE</small><h1>工作画布</h1></div>
+    <button id="undo" disabled>撤销布局</button>
+    <button id="reload">刷新</button>
+    <button id="new" disabled>＋ 选区或笔记</button>
+    <button id="present" class="primary" disabled>演示画布</button>
+  </div>
+  <div id="status" role="status">正在读取当前工作区…</div>
+  <form id="compose">
+    <input id="intent" aria-label="画布意图" placeholder="输入「分析星舟项目进展」或「切换到汇报」" maxlength="240" required autocomplete="off">
+    <button class="primary" id="generate">生成布局</button>
+  </form>
+  <div id="modes" aria-label="布局策略">
+    <button data-mode="review">项目复盘</button>
+    <button data-mode="brief">汇报提纲</button>
+    <button data-mode="evidence">证据优先</button>
+    <button data-mode="follow">任务跟进</button>
+    <button id="template">记住布局</button>
+    <button id="apply" hidden>套用布局</button>
+    <button id="forget" hidden>忘记布局</button>
+  </div>
+  <div id="feedback" role="alert"></div>
+  <div id="stage" hidden>
+    <small id="stage-mode"></small>
+    <button id="exit">返回编辑 · Esc</button>
+  </div>
+  <div class="layout">
+    <aside>
+      <h2>添加到画布</h2>
+      <button id="collect" hidden></button>
+      <input id="search" type="search" placeholder="筛选可用资料" aria-label="筛选可用资料">
+      <div id="choices"></div>
+      <a href="/canvas.html">去意图画布引用媒体片段 →</a>
+      <a id="queue" href="/tasks.html" hidden>查看后台任务 →</a>
+    </aside>
+    <div>
+      <div id="empty" hidden>
+        <h2>用一句话组织你的项目材料</h2>
+        <p>输入项目和目标，预览系统找到的资料，确认后生成可编辑布局。<br>也可以从左侧添加资料，或从一条笔记开始。</p>
+        <button id="sample">分析项目过去半年的进展</button>
+      </div>
+      <div id="cards"></div>
+    </div>
+  </div>
+</main>
+<dialog id="proposal" aria-labelledby="proposal-title">
+  <small>COMPOSITION / 预览</small>
+  <h2 id="proposal-title"></h2>
+  <p id="explain"></p>
+  <div id="proposed"></div>
+  <p id="proposal-error" role="alert"></p>
+  <div class="actions"><button id="dismiss">取消</button><button id="accept" class="primary">确认应用</button></div>
+</dialog>
+<dialog id="editor" aria-labelledby="edit-title">
+  <h2 id="edit-title">选区或笔记</h2>
+  <p>可粘贴一段选区。保存后成为独立的本地副本，撤销原资料授权不会删除这份笔记。</p>
+  <textarea id="body" maxlength="4000" rows="9" placeholder="粘贴纯文本，或写下你的判断…" spellcheck="false" autocomplete="off" aria-label="笔记正文"></textarea>
+  <p id="notice" role="alert"></p>
+  <div class="actions"><button id="cancel">取消</button><button id="save" class="primary">确认保存到本地</button></div>
+</dialog>
+</html>

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'self'; script-src 'self'; form-action 'none'; base-uri 'none'">
 <title>AutOS · 智行 OS</title>
 <link rel="stylesheet" href="panel.css">
 <script src="dictation.js" defer></script>
@@ -9,6 +9,8 @@
 <header>
   <i></i><strong>AutOS</strong><b>智行 OS</b><kbd id="key"></kbd>
   <button id="tasks">后台任务　Ctrl T</button>
+  <button id="goals" hidden>持续意图</button>
+  <button id="activity" hidden>主动发现</button>
   <button id="back">Esc　返回应用</button><button id="quit">退出</button>
 </header>
 <main>
@@ -22,6 +24,7 @@
     <button id="pick">＋ 选择文件　Ctrl O</button>
     <button id="pair" title="先选基线，再选当前报告 · Ctrl Shift O">对比两份报告</button>
     <button id="selection" title="打开临时选区预览 · Ctrl Shift V">临时选区</button>
+    <button id="picture" title="选择 JPEG 或 PNG · Ctrl I">图片 + 语音</button>
     <span id="name">尚未授权</span><button id="forget" hidden>撤销授权</button>
     <button id="canvas" title="只传入意图，不传递面板临时文件">意图画布　Ctrl ↵</button>
     <small>本地执行 · 只读</small>
@@ -40,7 +43,7 @@
 <dialog id="preview" aria-labelledby="preview-title">
   <button id="import-window" hidden title="仅尝试读取唤起前控件的一段选中文字，30 秒内可用一次">从上一窗口导入选中文字</button>
   <h2 id="preview-title">临时选区</h2>
-  <p>粘贴或输入纯文本。只在本次面板中使用，不加入索引。每段最多 128 KiB。</p>
+  <p>每段最多 128 KiB，不加入索引。单段可送到工作画布，确认保存后才写入笔记。</p>
   <div class="sources">
     <div>
       <label for="source-a">选区 A · 基线</label>
@@ -54,6 +57,8 @@
   <footer>
     <span role="status" id="selection-info"></span>
     <button id="discard">取消</button>
+    <button id="visual-query" hidden disabled title="把选区 A 填入意图栏，回车后预览订阅，最多 80 字">作为画面线索</button>
+    <button id="to-board" hidden disabled title="仅限选区 A，最多 4000 字">送到工作画布草稿</button>
     <button id="accept" disabled>仅本次使用</button>
   </footer>
 </dialog>

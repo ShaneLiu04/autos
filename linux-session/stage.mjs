@@ -22,7 +22,7 @@ export function stage(target, prefix = '/usr') {
   const entry = `${prefix}/lib/autos/linux-session/session.mjs`;
   put('share/xsessions/autos.desktop', `[Desktop Entry]
 Name=AutOS
-Comment=AutOS canvas and native X11 applications
+Comment=AutOS workspace, capability center and native X11 applications
 Type=Application
 TryExec=${launcher}
 Exec=${launcher}
@@ -34,6 +34,7 @@ umask 077
 [ "$(id -u)" != 0 ] && [ -n "\${DISPLAY:-}" ] || exit 1
 : "\${HOME:?}"
 export XDG_CURRENT_DESKTOP=AutOS
+export AUTOS_SESSION_MODE="\${AUTOS_SESSION_MODE:-system}"
 export AGENTICOS_DATA="\${AGENTICOS_DATA:-\${XDG_DATA_HOME:-$HOME/.local/share}/autos}"
 case "$AGENTICOS_DATA" in /*) ;; *) exit 1 ;; esac
 mkdir -p "$AGENTICOS_DATA"
@@ -44,6 +45,7 @@ exec flock -n -F "$AGENTICOS_DATA" node ${entry}
   const app = new URL('../agentic-os/', import.meta.url);
   const copy = name => put(`lib/autos/agentic-os/${name}`, fs.readFileSync(new URL(name, app),'utf8'));
   copy('package.json');
+  copy('public/quality.autos.json');
   for (const dir of ['server','public']) {
     for (const item of fs.readdirSync(new URL(`${dir}/`,app), {withFileTypes:true})) {
       if (item.isFile() && /^[\w-]+\.(js|html|css)$/.test(item.name)) copy(`${dir}/${item.name}`);
